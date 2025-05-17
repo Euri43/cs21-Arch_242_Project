@@ -22,7 +22,6 @@ TIMER = 0 # 8-bit timer
 
 IOA, IOB, IOC = 0, 0, 0 # 4-bit wide i/o
 
-
 bin_dict = {
     "rot-r": '00000000',
     "rot-l": '00000001',
@@ -72,14 +71,14 @@ bin_dict = {
     "to-timerh": "00111101",
     "nop": "00111110",
     "dec": "00111111",
-    "add <imm>": "010000000000iiii",
-    "sub <imm>": "010000010000iiii",
-    "and <imm>": "010000100000iiii",
-    "xor <imm>": "010000110000iiii",
-    "or <imm>": "010001000000iiii",
+    "add": "010000000000iiii",
+    "sub": "010000010000iiii",
+    "and": "010000100000iiii",
+    "xor": "010000110000iiii",
+    "or": "010001000000iiii",
     # –: 01000101 0000iiii,
-    "r4 <imm>": "010001100000iiii",
-    "timer <imm>": "010001110000iiii",
+    "r4": "010001100000iiii",
+    "timer": "010001110000iiii",
     # –: 1001000,
     # –: 1001001,
     # –: 1001010,
@@ -88,20 +87,20 @@ bin_dict = {
     # YYY: 1001101,
     # YYY: 1001110,
     # YYY: 1001111,
-    "rarb <imm>": "0101XXXX0000YYYY",
-    "rcrd <imm>": "0101XXXX0000YYYY",
-    "acc <imm>": "0111iiii",
-    "b-bit <k> <imm>": "100KKBBBAAAAAAAA",
-    "bnz-a <imm>": "10100BBBAAAAAAAA",
-    "bnz-b <imm>": "10101BBBAAAAAAAA",
-    "beqz <imm>": "10110BBBAAAAAAAA",
-    "bnez <imm>": "10111BBBAAAAAAAA",
-    "beqz-cf <imm>": "11000BBBAAAAAAAA",
-    "bnez-cf <imm>": "11001BBBAAAAAAAA",
-    "b-timer <imm>": "11010BBBAAAAAAAA",
-    "bnz-d <imm>": "11011BBBAAAAAAAA",
-    "b <imm>": "1110BBBBAAAAAAAA",
-    "call <imm>": "1111BBBBAAAAAAAA",
+    "rarb": "0101XXXX0000YYYY",
+    "rcrd": "0101XXXX0000YYYY",
+    "acc": "0111iiii",
+    "b-bit": "100KKBBBAAAAAAAA",
+    "bnz-a": "10100BBBAAAAAAAA",
+    "bnz-b": "10101BBBAAAAAAAA",
+    "beqz": "10110BBBAAAAAAAA",
+    "bnez": "10111BBBAAAAAAAA",
+    "beqz-cf": "11000BBBAAAAAAAA",
+    "bnez-cf": "11001BBBAAAAAAAA",
+    "b-timer": "11010BBBAAAAAAAA",
+    "bnz-d": "11011BBBAAAAAAAA",
+    "b": "1110BBBBAAAAAAAA",
+    "call": "1111BBBBAAAAAAAA",
 }
 
 dec_to_hex = {
@@ -142,8 +141,59 @@ def bin_to_hex(bin_str: str) -> str:
             hex_str += dec_to_hex[base10]
     return hex_str
 
+def dec_to_bin(dec:int) -> str:
+    bin_str = ""
+    while dec > 0:
+        if dec % 2 == 1:
+            bin_str = "1" + bin_str
+        else:
+            bin_str = "0" + bin_str
+        dec //= 2
+    return bin_str
+def bin_to_dec(bin_str:str) -> int:
+    power = 1
+    ret = 0
+    for i in bin_str:
+        ret += pow(int(i), power)
+        power -= 1
+    return ret
+def parse_inst_to_bin(inst:str) -> str:
+    split_inst = inst.split(" ")
+    inst = split_inst[0]
+    imm = split_inst[1] if len(split_inst) > 1 else None
+    imm_2 = split_inst[1] if len(split_inst) > 2 else None
+
+    bin_str = bin_dict[inst]
+    if imm:
+        if "iiii" in bin_str:
+            imm_bits = dec_to_bin(int(imm)).zfill(4)
+            imm_bits = imm_bits[len(imm_bits) - 4:]
+            bin_str = bin_str.replace("iiii", imm_bits)
+        elif "XXXX" in bin_str and "YYYY" in bin_str:
+            imm_bits = dec_to_bin(int(imm)).zfill(8)
+            imm_bits = imm_bits[len(imm_bits) - 8:]
+            bin_str = bin_str.replace("XXXX", imm_bits[:5])
+            bin_str = bin_str.replace("YYYY", imm_bits[5:])
+        
+        elif "BBBBAAAAAAAA" in bin_str:
+            imm_bits = dec_to_bin(int(imm)).zfill(12)
+            imm_bits = imm_bits[len(imm_bits) - 12:]
+            bin_str = bin_str.replace("BBBBAAAAAAAA", imm_bits)
+        elif "BBBAAAAAAAA" in bin_str:
+            imm_bits = dec_to_bin(int(imm)).zfill(11)
+            imm_bits = imm_bits[len(imm_bits) - 11:]
+            bin_str = bin_str.replace("BBBAAAAAAAA", imm_bits)
+            if imm_2:
+                k_bits = dec_to_bin(int(imm_2)).zfill(2)
+                bin_str = bin_str.replace("KK", k_bits)
+                
+    return bin_str.ljust(16, '0')
+
 for line in f:
+    bin_str = parse_inst_to_bin(line)
     # hex version
-    print(bin_to_hex(bin_dict[line].replace(" ", '')))
+    print("hex:")
+    print(bin_to_hex(bin_str))
     # bin version
-    print(bin_dict[line])
+    print("bin:")
+    print(bin_str)
