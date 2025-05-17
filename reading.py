@@ -3,7 +3,7 @@ cli_args = sys.argv
 if len(cli_args) != 3:
     raise ValueError("Incorrect number of CLI arguments!")
 output_format = cli_args[2]
-f = [line for line in open(f'./{cli_args[1]}').read().split("\n") if line.replace(' ', '') != '']
+
 # 4 bits each
 map_reg_names = {
     "RA": 0,
@@ -189,11 +189,19 @@ def parse_inst_to_bin(inst:str) -> str:
                 
     return bin_str.ljust(16, '0')
 
-for line in f:
-    bin_str = parse_inst_to_bin(line)
-    # hex version
-    print("hex:")
-    print(bin_to_hex(bin_str))
-    # bin version
-    print("bin:")
-    print(bin_str)
+try:
+    f = [line for line in open(f'./{cli_args[1]}').read().split("\n") if line.replace(' ', '') != '']
+
+    with open("output.txt", "w") as o:
+        for line in f:
+            bin_str = parse_inst_to_bin(line)
+            if output_format == "bin":
+                o.write(bin_str + "\n")
+            elif output_format == "hex":
+                o.write(bin_to_hex(bin_str) + "\n")
+            else:
+                raise ValueError("Invalid output format!")
+        
+        
+except FileNotFoundError:
+    print("There is no file with this pathname!")
