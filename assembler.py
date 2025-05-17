@@ -4,23 +4,23 @@ if len(cli_args) != 3:
     raise ValueError("Incorrect number of CLI arguments!")
 output_format = cli_args[2]
 
-# 4 bits each
-map_reg_names = {
-    "RA": 0,
-    "RB": 1,
-    "RC": 2,
-    "RD": 3,
-    "RE": 4,
-    "RF": 5,
-    }
-registers = [0] * 6
+# # 4 bits each
+# map_reg_names = {
+#     "RA": 0,
+#     "RB": 1,
+#     "RC": 2,
+#     "RD": 3,
+#     "RE": 4,
+#     "RF": 5,
+#     }
+# registers = [0] * 6
 
-ACC = 0 # 4-bit accumulator
-CF = 0 # 1-bit carry flag
+# ACC = 0 # 4-bit accumulator
+# CF = 0 # 1-bit carry flag
 
-TIMER = 0 # 8-bit timer
+# TIMER = 0 # 8-bit timer
 
-IOA, IOB, IOC = 0, 0, 0 # 4-bit wide i/o
+# IOA, IOB, IOC = 0, 0, 0 # 4-bit wide i/o
 
 bin_dict = {
     "rot-r": '00000000',
