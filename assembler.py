@@ -1,7 +1,9 @@
 import sys
+
 cli_args = sys.argv
 if len(cli_args) != 3:
     raise ValueError("Incorrect number of CLI arguments!")
+
 output_format = cli_args[2]
 
 
@@ -142,6 +144,7 @@ def dec_to_bin(dec:int) -> str:
             bin_str = "0" + bin_str
         dec //= 2
     return bin_str
+
 def bin_to_dec(bin_str:str) -> int:
     power = 1
     ret = 0
@@ -149,6 +152,7 @@ def bin_to_dec(bin_str:str) -> int:
         ret += pow(int(i), power)
         power -= 1
     return ret
+
 def parse_inst_to_bin(inst:str) -> str:
     split_inst = inst.split(" ")
     inst = split_inst[0]
