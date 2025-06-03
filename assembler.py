@@ -4,23 +4,6 @@ if len(cli_args) != 3:
     raise ValueError("Incorrect number of CLI arguments!")
 output_format = cli_args[2]
 
-# # 4 bits each
-# map_reg_names = {
-#     "RA": 0,
-#     "RB": 1,
-#     "RC": 2,
-#     "RD": 3,
-#     "RE": 4,
-#     "RF": 5,
-#     }
-# registers = [0] * 6
-
-# ACC = 0 # 4-bit accumulator
-# CF = 0 # 1-bit carry flag
-
-# TIMER = 0 # 8-bit timer
-
-# IOA, IOB, IOC = 0, 0, 0 # 4-bit wide i/o
 
 bin_dict = {
     "rot-r": '00000000',
@@ -112,6 +95,15 @@ dec_to_hex = {
     15: 'f',
 }
 
+register_dict = {
+    'ra': '000',
+    'rb': '001',
+    'rc': '010',
+    'rd': '011',
+    're': '100',
+    'rf': '101'
+}
+
 def bin_to_hex(bin_str: str) -> str:
     hex_str = ''
     # cut into groups of 4
@@ -186,7 +178,8 @@ def parse_inst_to_bin(inst:str) -> str:
             if imm_2:
                 k_bits = dec_to_bin(int(imm_2)).zfill(2)
                 bin_str = bin_str.replace("KK", k_bits)
-                
+    if "RRR" in bin_str:
+        bin_str.replace("RRR", register_dict[inst.split("-")[1]])
     return bin_str.ljust(16, '0')
 
 try:
