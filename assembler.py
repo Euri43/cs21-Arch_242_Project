@@ -205,5 +205,3 @@ try:
         
 except FileNotFoundError:
     print("There is no file with this pathname!")
-
-#access test
