@@ -25,7 +25,7 @@ def main():
     ACC: int = 0 # 4-bit accumulator
     CF: int = 0 # 1-bit carry flag
 
-    TIMER = 0 # 8-bit timer
+    TIMER: int = 0 # 8-bit timer
 
     IOA, IOB, IOC = 0, 0, 0 # 4-bit wide i/o
 
@@ -142,6 +142,7 @@ def main():
             print("no such rotation instruction")
         ACC = bin_to_dec(bin_acc)
     def handle_from(current_line: str):
+        nonlocal ACC, TIMER
         action = current_line.split("-")[1]
         if action == "mba":
             ACC = memory[bin_to_dec(dec_to_bin(registers[RB]) + dec_to_bin(registers[RA]))]
@@ -155,6 +156,29 @@ def main():
             ACC = registers[reg_dict[action]]
         elif action == "pa":
             pass
+        else:
+            print("no such from instruction")
+    def handle_to(current_line: str):
+        nonlocal ACC, IOA, IOB, IOC, TIMER
+        action = current_line.split("-")[1]
+        if action == "mba":
+            memory[bin_to_dec(dec_to_bin(registers[RB]) + dec_to_bin(registers[RA]))] = ACC
+        elif action == "timerl":
+            TIMER = bin_to_dec(dec_to_bin(TIMER).zfill(8)[:4] + dec_to_bin(ACC).zfill(4))
+        elif action == "timerh":
+            TIMER = bin_to_dec(dec_to_bin(ACC).zfill(4) + dec_to_bin(TIMER).zfill(8)[4:])
+        elif action == "mdc":
+            memory[bin_to_dec(dec_to_bin(registers[RD]).zfill(4) + dec_to_bin(registers[RC]).zfill(4))] = ACC
+        elif action in ['ra', 'rb', 'rc', 'rd', 're', 'rf']:
+            registers[reg_dict[action]] = ACC
+        elif action == "ioa":
+            IOA = ACC
+        elif action == "iob":
+            IOB = ACC
+        elif action == "ioc":
+            IOC = ACC
+        else:
+            print("no such to instruction")
         
     # reading the input.asm file
     f = [line for line in open(f'./{cli_args[1]}').read().split("\n") if line.replace(' ', '') != '']
@@ -165,6 +189,8 @@ def main():
             handle_rotations(current_line)
         elif identifier == "from":
             handle_from(current_line)
+        elif identifier == "to":
+            handle_to(current_line)
         elif current_line == "to-mba":
             pass
         elif current_line == "to-mdc":
