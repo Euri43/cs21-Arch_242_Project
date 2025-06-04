@@ -7,14 +7,20 @@ def main():
     pyxel.init(80, 160)
 
     # used to map the register name to the array index
+    RA = 0
+    RB = 1
+    RC = 2
+    RD = 3
+    RE = 4
+    RF = 5
     reg_dict = {
-        "RA": 0,
-        "RB": 1,
-        "RC": 2,
-        "RD": 3,
-        "RE": 4,
-        "RF": 5,
-        }
+        "ra": 0,
+        "rb": 1,
+        "rc": 2,
+        "rd": 3,
+        "re": 4,
+        "rf": 5
+    }
     registers = [0] * 6
     ACC: int = 0 # 4-bit accumulator
     CF: int = 0 # 1-bit carry flag
@@ -23,18 +29,13 @@ def main():
 
     IOA, IOB, IOC = 0, 0, 0 # 4-bit wide i/o
 
-    # parse reg data with -192 to access these:
-    grid_cells = [0] * 64 # 1 means it is on
+    memory = [0] * 256
 
     PC = 0 # for accessing instructions
 
 
     # for reference only!!
     bin_dict = {
-        "rot-r": '00000000',
-        "rot-l": '00000001',
-        "rot-rc": '00000010',
-        "rot-lc": '00000011',
         "from-mba": '00000100',
         "to-mba": '00000101',
         "from-mdc": '00000110',
@@ -140,15 +141,146 @@ def main():
         else:
             print("no such rotation instruction")
         ACC = bin_to_dec(bin_acc)
-
-
+    def handle_from(current_line: str):
+        action = current_line.split("-")[1]
+        if action == "mba":
+            ACC = memory[bin_to_dec(dec_to_bin(registers[RB]) + dec_to_bin(registers[RA]))]
+        elif action == "timerl":
+            ACC = bin_to_dec(dec_to_bin(TIMER).zfill(8)[4:])
+        elif action == "timerh":
+            ACC = bin_to_dec(dec_to_bin(TIMER).zfill(8)[:4])
+        elif action == "mdc":
+            ACC = memory[bin_to_dec(dec_to_bin(registers[RD]).zfill(4) + dec_to_bin(registers[RC]).zfill(4))]
+        elif action in ['ra', 'rb', 'rc', 'rd', 're', 'rf']:
+            ACC = registers[reg_dict[action]]
+        elif action == "pa":
+            pass
+        
     # reading the input.asm file
     f = [line for line in open(f'./{cli_args[1]}').read().split("\n") if line.replace(' ', '') != '']
     while PC < len(f):
         current_line = f[PC]
-        if current_line.split("-")[0] == "rot":
-            handle_rotations(current_line)   
-        # handle instruction here
+        identifier = current_line.split("-")[0]
+        if identifier == "rot":
+            handle_rotations(current_line)
+        elif identifier == "from":
+            handle_from(current_line)
+        elif current_line == "to-mba":
+            pass
+        elif current_line == "to-mdc":
+            pass
+        elif current_line == "addc-mba":
+            pass
+        elif current_line == "add-mba":
+            pass
+        elif current_line == "subc-mba":
+            pass
+        elif current_line == "sub-mba":
+            pass
+        elif current_line == "inc*-mba":
+            pass
+        elif current_line == "dec*-mba":
+            pass
+        elif current_line == "inc*-mdc":
+            pass
+        elif current_line == "dec*-mdc":
+            pass
+        elif current_line == "inc*-reg":
+            pass
+        elif current_line == "dec*-reg":
+            pass
+        elif current_line == "and-ba":
+            pass
+        elif current_line == "xor-ba":
+            pass
+        elif current_line == "or-ba":
+            pass
+        elif current_line == "and*-mba":
+            pass
+        elif current_line == "xor*-mba":
+            pass
+        elif current_line == "or*-mba":
+            pass
+        elif current_line == "to-reg":
+            pass
+        elif current_line == "clr-cf":
+            pass
+        elif current_line == "set-cf":
+            pass
+        elif current_line == "set-ei":
+            pass
+        elif current_line == "clr-ei":
+            pass
+        elif current_line == "ret":
+            pass
+        elif current_line == "retc":
+            pass
+        elif current_line == "inc":
+            pass
+        elif current_line == "to-ioa":
+            pass
+        elif current_line == "to-iob":
+            pass
+        elif current_line == "to-ioc":
+            pass
+        elif current_line == "bcd":
+            pass
+        elif current_line == "shutdown":
+            pyxel.quit()
+        elif current_line == "timer-start":
+            pass
+        elif current_line == "timer-end":
+            pass
+        elif current_line == "to-timerl":
+            pass
+        elif current_line == "to-timerh":
+            pass
+        elif current_line == "nop":
+            pass
+        elif current_line == "dec":
+            pass
+        elif current_line == "add <imm>":
+            pass
+        elif current_line == "sub <imm>":
+            pass
+        elif current_line == "and <imm>":
+            pass
+        elif current_line == "xor <imm>":
+            pass
+        elif current_line == "or <imm>":
+            pass
+        elif current_line == "r4 <imm>":
+            pass
+        elif current_line == "timer <imm>":
+            pass
+        elif current_line == "rarb <imm>":
+            pass
+        elif current_line == "rcrd <imm>":
+            pass
+        elif current_line == "acc <imm>":
+            pass
+        elif current_line == "b-bit <k> <imm>":
+            pass
+        elif current_line == "bnz-a <imm>":
+            pass
+        elif current_line == "bnz-b <imm>":
+            pass
+        elif current_line == "beqz <imm>":
+            pass
+        elif current_line == "bnez <imm>":
+            pass
+        elif current_line == "beqz-cf <imm>":
+            pass
+        elif current_line == "bnez-cf <imm>":
+            pass
+        elif current_line == "b-timer <imm>":
+            pass
+        elif current_line == "bnz-d <imm>":
+            pass
+        elif current_line == "b <imm>":
+            pass
+        elif current_line == "call <imm>":
+            pass
         PC += 1
         
     def update():
