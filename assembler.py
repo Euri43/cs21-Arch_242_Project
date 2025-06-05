@@ -36,24 +36,11 @@ bin_dict = {
     "from-reg": "0010RRR1",
     "clr-cf": "00101010",
     "set-cf": "00101011",
-    "set-ei": "00101100",
-    "clr-ei": "00101101",
     "ret": "00101110",
-    "retc": "00101111",
-    "from-pa": "00110000",
     "inc": "00110001",
-    "to-ioa": "00110010",
-    "to-iob": "00110011",
-    "to-ioc": "00110100",
-    # –: 110101,
+    "from-ioa": "00110010",
     "bcd": "00110110",
     "shutdown": "0011011100111110",
-    "timer-start": "00111000",
-    "timer-end": "00111001",
-    "from-timerl": "00111010",
-    "from-timerh": "00111011",
-    "to-timerl": "00111100",
-    "to-timerh": "00111101",
     "nop": "00111110",
     "dec": "00111111",
     "add": "010000000000iiii",
@@ -61,19 +48,9 @@ bin_dict = {
     "and": "010000100000iiii",
     "xor": "010000110000iiii",
     "or": "010001000000iiii",
-    # –: 01000101 0000iiii,
     "r4": "010001100000iiii",
-    "timer": "010001110000iiii",
-    # –: 1001000,
-    # –: 1001001,
-    # –: 1001010,
-    # –: 1001011,
-    # YYY: 1001100,
-    # YYY: 1001101,
-    # YYY: 1001110,
-    # YYY: 1001111,
     "rarb": "0101XXXX0000YYYY",
-    "rcrd": "0101XXXX0000YYYY",
+    "rcrd": "0110XXXX0000YYYY",
     "acc": "0111iiii",
     "b-bit": "100KKBBBAAAAAAAA",
     "bnz-a": "10100BBBAAAAAAAA",
@@ -82,7 +59,6 @@ bin_dict = {
     "bnez": "10111BBBAAAAAAAA",
     "beqz-cf": "11000BBBAAAAAAAA",
     "bnez-cf": "11001BBBAAAAAAAA",
-    "b-timer": "11010BBBAAAAAAAA",
     "bnz-d": "11011BBBAAAAAAAA",
     "b": "1110BBBBAAAAAAAA",
     "call": "1111BBBBAAAAAAAA",
@@ -103,7 +79,6 @@ register_dict = {
     'rc': '010',
     'rd': '011',
     're': '100',
-    'rf': '101'
 }
 
 def bin_to_hex(bin_str: str) -> str:
@@ -145,8 +120,8 @@ def dec_to_bin(dec:int) -> str:
         dec //= 2
     return bin_str
 
-def parse_inst_to_bin(inst:str) -> str:
-    split_inst = inst.split(" ")
+def parse_inst_to_bin(i:str) -> str:
+    split_inst = i.split(" ")
     inst = split_inst[0]
     imm = split_inst[1] if len(split_inst) > 1 else None
     imm_2 = split_inst[1] if len(split_inst) > 2 else None
@@ -174,8 +149,8 @@ def parse_inst_to_bin(inst:str) -> str:
             if imm_2:
                 k_bits = dec_to_bin(int(imm_2)).zfill(2)
                 bin_str = bin_str.replace("KK", k_bits)
-    if "RRR" in bin_str:
-        bin_str.replace("RRR", register_dict[inst.split("-")[1]])
+    if "RRR" in bin_str and imm:
+        bin_str.replace("RRR", register_dict[imm.lower()])
     return bin_str.ljust(16, '0')
 
 try:
