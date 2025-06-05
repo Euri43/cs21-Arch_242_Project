@@ -151,7 +151,7 @@ def parse_inst_to_bin(i:str) -> str:
                 k_bits = dec_to_bin(int(imm_2)).zfill(2)
                 bin_str = bin_str.replace("KK", k_bits)
     if "RRR" in bin_str and imm:
-        bin_str.replace("RRR", register_dict[imm.lower()])
+        bin_str = bin_str.replace("RRR", register_dict[imm.lower()])
     return bin_str.ljust(16, '0')
 
 try:
