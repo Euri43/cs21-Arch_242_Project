@@ -150,14 +150,8 @@ def parse_inst_to_bin(i:str) -> str:
             if imm_2:
                 k_bits = dec_to_bin(int(imm_2)).zfill(2)
                 bin_str = bin_str.replace("KK", k_bits)
-<<<<<<< HEAD
     if "RRR" in bin_str and imm:
         bin_str.replace("RRR", register_dict[imm.lower()])
-=======
-    if "RRR" in bin_str:
-        bin_str = bin_str.replace("RRR", register_dict[inst.split("-")[1]])
-        #bin_str.replace("RRR", register_dict[inst.split("-")[1]])
->>>>>>> 1df2610271b517686930d4b7f8a1edf5360ef2ad
     return bin_str.ljust(16, '0')
 
 try:
