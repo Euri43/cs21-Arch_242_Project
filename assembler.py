@@ -73,7 +73,7 @@ bin_dict = {
     # YYY: 1001110,
     # YYY: 1001111,
     "rarb": "0101XXXX0000YYYY",
-    "rcrd": "0101XXXX0000YYYY",
+    "rcrd": "0110XXXX0000YYYY",
     "acc": "0111iiii",
     "b-bit": "100KKBBBAAAAAAAA",
     "bnz-a": "10100BBBAAAAAAAA",
@@ -176,8 +176,7 @@ def parse_inst_to_bin(inst:str) -> str:
                 k_bits = dec_to_bin(int(imm_2)).zfill(2)
                 bin_str = bin_str.replace("KK", k_bits)
     if "RRR" in bin_str:
-        bin_str = bin_str.replace("RRR", register_dict[inst.split("-")[1]])
-        #bin_str.replace("RRR", register_dict[inst.split("-")[1]])
+        bin_str = bin_str.replace("RRR", register_dict[imm])
     return bin_str.ljust(16, '0')
 
 try:

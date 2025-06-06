@@ -196,13 +196,19 @@ def main():
         elif current_line == "to-mdc":
             pass
         elif current_line == "addc-mba":
-            pass
+            value = memory[bin_to_dec(dec_to_bin(registers[RB]) + dec_to_bin(registers[RA]))]
+            result = ACC + value + CF
+            CF = 1 if result > 0xF else 0
+            ACC = result & 0xF
         elif current_line == "add-mba":
-            pass
+            ACC = (ACC + memory[bin_to_dec(dec_to_bin(registers[RB]) + dec_to_bin(registers[RA]))]) & 0xF
         elif current_line == "subc-mba":
-            pass
+            value = memory[bin_to_dec(dec_to_bin(registers[RB]) + dec_to_bin(registers[RA]))]
+            result = ACC - value - CF
+            CF = 1 if result < 0 else 0
+            ACC = result & 0xF
         elif current_line == "sub-mba":
-            pass
+            ACC = (ACC - memory[bin_to_dec(dec_to_bin(registers[RB]) + dec_to_bin(registers[RA]))]) & 0xF
         elif current_line == "inc*-mba":
             pass
         elif current_line == "dec*-mba":
@@ -288,9 +294,15 @@ def main():
         elif current_line == "b-bit <k> <imm>":
             pass
         elif current_line == "bnz-a <imm>":
-            pass
+            target = int(current_line.split()[-1])
+            if ACC != 0:
+                PC = target
+                continue
         elif current_line == "bnz-b <imm>":
-            pass
+            target = int(current_line.split()[-1])
+            if registers[RB] != 0:
+                PC = target
+                continue
         elif current_line == "beqz <imm>":
             pass
         elif current_line == "bnez <imm>":
