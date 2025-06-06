@@ -176,7 +176,10 @@ def parse_inst_to_bin(inst:str) -> str:
                 k_bits = dec_to_bin(int(imm_2)).zfill(2)
                 bin_str = bin_str.replace("KK", k_bits)
     if "RRR" in bin_str:
-        bin_str = bin_str.replace("RRR", register_dict[inst.split("-")[1]])
+        if imm is None or imm.lower() not in register_dict:
+            raise ValueError(f"Missing or invalid register name in: {inst} {imm}")
+            bin_str = bin_str.replace("RRR", register_dict[imm.lower()])
+            #bin_str = bin_str.replace("RRR", register_dict[inst.split("-")[1]])
     return bin_str.ljust(16, '0')
 
 try:
