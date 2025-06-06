@@ -176,7 +176,7 @@ def parse_inst_to_bin(inst:str) -> str:
                 k_bits = dec_to_bin(int(imm_2)).zfill(2)
                 bin_str = bin_str.replace("KK", k_bits)
     if "RRR" in bin_str:
-        bin_str = bin_str.replace("RRR", register_dict[imm])
+        bin_str = bin_str.replace("RRR", register_dict[inst.split("-")[1]])
     return bin_str.ljust(16, '0')
 
 try:
@@ -184,7 +184,26 @@ try:
 
     with open("output.txt", "w") as o:
         for line in f:
-            bin_str = parse_inst_to_bin(line)
+            line = line.strip()
+
+            # Handle .byte directive
+            if line.lower().startswith(".byte"):
+                parts = line.split()
+                if len(parts) != 2:
+                    raise ValueError(f"Invalid .byte directive: {line}")
+                byte_val = parts[1]
+                if not byte_val.lower().startswith("0x"):
+                    raise ValueError(f".byte value must be in hex format (e.g., 0x1f): {line}")
+
+                byte_val_int = int(byte_val, 16)
+                if not (0 <= byte_val_int <= 0xff):
+                    raise ValueError(f".byte value out of range (0x00–0xff): {line}")
+
+                bin_str = dec_to_bin(byte_val_int).zfill(8).rjust(16, '0')
+
+            else:
+                bin_str = parse_inst_to_bin(line)
+
             if output_format == "bin":
                 o.write(bin_str + "\n")
             elif output_format == "hex":
