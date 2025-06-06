@@ -1,6 +1,14 @@
 import pyxel
 import sys
 
+# Constants
+MEMORY_SIZE = 256
+NUM_REGISTERS = 5
+IOA_ADDR = 0xF0
+LED_START_ADDR = 192
+LED_END_ADDR = 241
+MATRIX_ROWS = 20
+MATRIX_COLS = 10
 
 def main():
     cli_args = sys.argv
@@ -192,9 +200,9 @@ def main():
         elif identifier == "to":
             handle_to(current_line)
         elif current_line == "to-mba":
-            pass
+            memory[bin_to_dec(dec_to_bin(registers[RB]) + dec_to_bin(registers[RA]))] = ACC
         elif current_line == "to-mdc":
-            pass
+            memory[bin_to_dec(dec_to_bin(registers[RD]) + dec_to_bin(registers[RC]))] = ACC
         elif current_line == "addc-mba":
             value = memory[bin_to_dec(dec_to_bin(registers[RB]) + dec_to_bin(registers[RA]))]
             result = ACC + value + CF
@@ -210,123 +218,166 @@ def main():
         elif current_line == "sub-mba":
             ACC = (ACC - memory[bin_to_dec(dec_to_bin(registers[RB]) + dec_to_bin(registers[RA]))]) & 0xF
         elif current_line == "inc*-mba":
-            pass
+            addr = bin_to_dec(dec_to_bin(registers[RB]) + dec_to_bin(registers[RA]))
+            memory[addr] = (memory[addr] + 1) & 0xF
         elif current_line == "dec*-mba":
-            pass
+            addr = bin_to_dec(dec_to_bin(registers[RB]) + dec_to_bin(registers[RA]))
+            memory[addr] = (memory[addr] - 1) & 0xF
         elif current_line == "inc*-mdc":
-            pass
+            addr = bin_to_dec(dec_to_bin(registers[RD]) + dec_to_bin(registers[RC]))
+            memory[addr] = (memory[addr] + 1) & 0xF
         elif current_line == "dec*-mdc":
-            pass
+            addr = bin_to_dec(dec_to_bin(registers[RD]) + dec_to_bin(registers[RC]))
+            memory[addr] = (memory[addr] - 1) & 0xF
         elif current_line == "inc*-reg":
-            pass
+            registers[RA] = (registers[RA] + 1) & 0xF
         elif current_line == "dec*-reg":
-            pass
+            registers[RA] = (registers[RA] - 1) & 0xF
         elif current_line == "and-ba":
-            pass
+            ACC = ACC & registers[RB]
         elif current_line == "xor-ba":
-            pass
+            ACC = ACC ^ registers[RB]
         elif current_line == "or-ba":
-            pass
+            ACC = ACC | registers[RB]
         elif current_line == "and*-mba":
-            pass
+            addr = bin_to_dec(dec_to_bin(registers[RB]) + dec_to_bin(registers[RA]))
+            memory[addr] &= ACC
         elif current_line == "xor*-mba":
-            pass
+            addr = bin_to_dec(dec_to_bin(registers[RB]) + dec_to_bin(registers[RA]))
+            memory[addr] ^= ACC
         elif current_line == "or*-mba":
-            pass
+            addr = bin_to_dec(dec_to_bin(registers[RB]) + dec_to_bin(registers[RA]))
+            memory[addr] |= ACC
         elif current_line == "to-reg":
-            pass
+            registers[RA] = ACC
         elif current_line == "clr-cf":
-            pass
+            CF = 0
         elif current_line == "set-cf":
-            pass
+            CF = 1
         elif current_line == "set-ei":
-            pass
+            EI = 1
         elif current_line == "clr-ei":
-            pass
+            EI = 0
         elif current_line == "ret":
-            pass
+            PC = TEMP
+            continue
         elif current_line == "retc":
-            pass
+            PC = TEMP
+            CF = 1
+            continue
         elif current_line == "inc":
-            pass
+            ACC = (ACC + 1) & 0xF
         elif current_line == "to-ioa":
-            pass
+            memory[IOA] = ACC
         elif current_line == "to-iob":
-            pass
+            memory[IOB] = ACC
         elif current_line == "to-ioc":
-            pass
+            memory[IOC] = ACC
         elif current_line == "bcd":
-            pass
+            ACC = ((ACC // 10) << 4) | (ACC % 10)
         elif current_line == "shutdown":
             pyxel.quit()
         elif current_line == "timer-start":
-            pass
+            TIMER_RUNNING = True
         elif current_line == "timer-end":
-            pass
+            TIMER_RUNNING = False
         elif current_line == "to-timerl":
-            pass
+            TIMERL = ACC
         elif current_line == "to-timerh":
-            pass
+            TIMERH = ACC
         elif current_line == "nop":
             pass
         elif current_line == "dec":
-            pass
-        elif current_line == "add <imm>":
-            pass
-        elif current_line == "sub <imm>":
-            pass
-        elif current_line == "and <imm>":
-            pass
-        elif current_line == "xor <imm>":
-            pass
-        elif current_line == "or <imm>":
-            pass
-        elif current_line == "r4 <imm>":
-            pass
-        elif current_line == "timer <imm>":
-            pass
-        elif current_line == "rarb <imm>":
-            pass
-        elif current_line == "rcrd <imm>":
-            pass
-        elif current_line == "acc <imm>":
-            pass
-        elif current_line == "b-bit <k> <imm>":
-            pass
-        elif current_line == "bnz-a <imm>":
+            ACC = (ACC - 1) & 0xF
+        elif current_line.startswith("add "):
+            imm = int(current_line.split()[1])
+            ACC = (ACC + imm) & 0xF
+        elif current_line.startswith("sub "):
+            imm = int(current_line.split()[1])
+            ACC = (ACC - imm) & 0xF
+        elif current_line.startswith("and "):
+            imm = int(current_line.split()[1])
+            ACC = ACC & imm
+        elif current_line.startswith("xor "):
+            imm = int(current_line.split()[1])
+            ACC = ACC ^ imm
+        elif current_line.startswith("or "):
+            imm = int(current_line.split()[1])
+            ACC = ACC | imm
+        elif current_line.startswith("r4 "):
+            imm = int(current_line.split()[1])
+            ACC = (ACC << imm) & 0xF
+        elif current_line.startswith("timer "):
+            TIMER = int(current_line.split()[1])
+        elif current_line.startswith("rarb "):
+            imm = int(current_line.split()[1])
+            registers[RB] = ((registers[RB] >> imm) | (registers[RB] << (4 - imm))) & 0xF
+        elif current_line.startswith("rcrd "):
+            imm = int(current_line.split()[1])
+            registers[RD] = ((registers[RD] >> imm) | (registers[RD] << (4 - imm))) & 0xF
+        elif current_line.startswith("acc "):
+            ACC = int(current_line.split()[1]) & 0xF
+        elif current_line.startswith("b-bit "):
+            _, k, imm = current_line.split()
+            if (ACC >> int(k)) & 1:
+                PC = int(imm)
+                continue
+        elif current_line.startswith("bnz-a"):
             target = int(current_line.split()[-1])
             if ACC != 0:
                 PC = target
                 continue
-        elif current_line == "bnz-b <imm>":
+        elif current_line.startswith("bnz-b"):
             target = int(current_line.split()[-1])
             if registers[RB] != 0:
                 PC = target
                 continue
-        elif current_line == "beqz <imm>":
-            pass
-        elif current_line == "bnez <imm>":
-            pass
-        elif current_line == "beqz-cf <imm>":
-            pass
-        elif current_line == "bnez-cf <imm>":
-            pass
-        elif current_line == "b-timer <imm>":
-            pass
-        elif current_line == "bnz-d <imm>":
-            pass
-        elif current_line == "b <imm>":
-            pass
-        elif current_line == "call <imm>":
-            pass
-        PC += 1
-        
-    def update():
-        if pyxel.btnp(pyxel.KEY_Q):
-            pyxel.quit()
+        elif current_line.startswith("beqz"):
+            target = int(current_line.split()[-1])
+            if ACC == 0:
+                PC = target
+                continue
+        elif current_line.startswith("bnez"):
+            target = int(current_line.split()[-1])
+            if ACC != 0:
+                PC = target
+                continue
+        elif current_line.startswith("beqz-cf"):
+            target = int(current_line.split()[-1])
+            if CF == 0:
+                PC = target
+                continue
+        elif current_line.startswith("bnez-cf"):
+            target = int(current_line.split()[-1])
+            if CF != 0:
+                PC = target
+                continue
+        elif current_line.startswith("b-timer"):
+            target = int(current_line.split()[-1])
+            if TIMER_RUNNING:
+                PC = target
+                continue
+        elif current_line.startswith("bnz-d"):
+            target = int(current_line.split()[-1])
+            if registers[RD] != 0:
+                PC = target
+                continue
+        elif current_line.startswith("b "):
+            PC = int(current_line.split()[1])
+            continue
+        elif current_line.startswith("call "):
+            TEMP = PC + 1
+            PC = int(current_line.split()[1])
+            continue
+    PC += 1
+
+def update():
+    if pyxel.btnp(pyxel.KEY_Q):
+        pyxel.quit()
 
     def draw():
         pass
+
         
     pyxel.run(update, draw)
 
