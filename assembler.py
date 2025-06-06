@@ -135,10 +135,12 @@ def parse_inst_to_bin(inst:str) -> str:
             imm_bits = imm_bits[len(imm_bits) - 4:]
             bin_str = bin_str.replace("iiii", imm_bits)
         elif "XXXX" in bin_str and "YYYY" in bin_str:
-            imm_bits = dec_to_bin(int(imm)).zfill(8)
-            imm_bits = imm_bits[len(imm_bits) - 8:]
-            bin_str = bin_str.replace("XXXX", imm_bits[:5])
-            bin_str = bin_str.replace("YYYY", imm_bits[5:])
+            if imm is None or imm_2 is None:
+                raise ValueError(f"Missing two register names for: {inst} {imm} {imm_2}")
+            if imm.lower() not in register_dict or imm_2.lower() not in register_dict:
+                raise ValueError(f"Invalid register(s) in: {inst} {imm} {imm_2}")
+            bin_str = bin_str.replace("XXXX", register_dict[imm.lower()])
+            bin_str = bin_str.replace("YYYY", register_dict[imm_2.lower()])
         
         elif "BBBBAAAAAAAA" in bin_str:
             imm_bits = dec_to_bin(int(imm)).zfill(12)
@@ -154,8 +156,8 @@ def parse_inst_to_bin(inst:str) -> str:
     if "RRR" in bin_str:
         if imm is None or imm.lower() not in register_dict:
             raise ValueError(f"Missing or invalid register name in: {inst} {imm}")
-            bin_str = bin_str.replace("RRR", register_dict[imm.lower()])
-            #bin_str = bin_str.replace("RRR", register_dict[inst.split("-")[1]])
+        bin_str = bin_str.replace("RRR", register_dict[imm.lower()])
+    
     return bin_str.ljust(16, '0')
 
 try:
