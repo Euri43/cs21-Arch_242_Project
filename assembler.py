@@ -6,7 +6,6 @@ if len(cli_args) != 3:
 
 output_format = cli_args[2]
 
-
 bin_dict = {
     "rot-r": '00000000',
     "rot-l": '00000001',
@@ -150,6 +149,7 @@ def parse_inst_to_bin(i:str) -> str:
             if imm_2:
                 k_bits = dec_to_bin(int(imm_2)).zfill(2)
                 bin_str = bin_str.replace("KK", k_bits)
+
     if "RRR" in bin_str and imm:
         bin_str = bin_str.replace("RRR", register_dict[imm.lower()])
     return bin_str.ljust(16, '0')
@@ -166,7 +166,6 @@ try:
                 o.write(bin_to_hex(bin_str) + "\n")
             else:
                 raise ValueError("Invalid output format!")
-        
         
 except FileNotFoundError:
     print("There is no file with this pathname!")
