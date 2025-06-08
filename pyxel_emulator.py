@@ -114,17 +114,18 @@ def main():
             handle_from(current_line)
         elif identifier == "to":
             handle_to(current_line)
-        elif current_line == "to-mba":
-            memory[bin_to_dec(dec_to_bin(registers[RB]) + dec_to_bin(registers[RA]))] = ACC
-        elif current_line == "to-mdc":
-            memory[bin_to_dec(dec_to_bin(registers[RD]) + dec_to_bin(registers[RC]))] = ACC
         elif current_line == "addc-mba":
-            value = memory[bin_to_dec(dec_to_bin(registers[RB]) + dec_to_bin(registers[RA]))]
+            value = memory[bin_to_dec(dec_to_bin(registers[RB]).zfill(4) + dec_to_bin(registers[RA]).zfill(4))]
             result = ACC + value + CF
-            CF = 1 if result > 0xF else 0
-            ACC = result & 0xF
+            bin_res = dec_to_bin(result).zfill(4)
+            bin_CF = bin_res[:-4]
+            CF = 1 if len(bin_CF) > 0 else 0
+            ACC = bin_to_dec(bin_res[-4:])
         elif current_line == "add-mba":
-            ACC = (ACC + memory[bin_to_dec(dec_to_bin(registers[RB]) + dec_to_bin(registers[RA]))]) & 0xF
+            bin_res = dec_to_bin(ACC + memory[bin_to_dec(dec_to_bin(registers[RB]).zfill(4) + dec_to_bin(registers[RA]).zfill(4))])
+            bin_CF = bin_res[:-4]
+            CF = 1 if len(bin_CF) > 0 else 0
+            ACC = bin_to_dec(bin_res[-4:])
         elif current_line == "subc-mba":
             value = memory[bin_to_dec(dec_to_bin(registers[RB]) + dec_to_bin(registers[RA]))]
             result = ACC - value - CF
@@ -163,8 +164,6 @@ def main():
         elif current_line == "or*-mba":
             addr = bin_to_dec(dec_to_bin(registers[RB]) + dec_to_bin(registers[RA]))
             memory[addr] |= ACC
-        elif current_line == "to-reg":
-            registers[RA] = ACC
         elif current_line == "clr-cf":
             CF = 0
         elif current_line == "set-cf":
@@ -178,8 +177,6 @@ def main():
             continue
         elif current_line == "inc":
             ACC = (ACC + 1) & 0xF
-        elif current_line == "to-ioa":
-            memory[IOA] = ACC
         elif current_line == "bcd":
             ACC = ((ACC // 10) << 4) | (ACC % 10)
         elif current_line == "shutdown":
