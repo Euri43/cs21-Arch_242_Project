@@ -31,11 +31,11 @@ def main():
     ACC: int = 0 # 4-bit accumulator
     CF: int = 0 # 1-bit carry flag
 
-    IOA = 0 # 4-bit wide i/o
-    TEMP = 0
+    IOA: int = 0 # 4-bit wide i/o
+    TEMP: int = 0
     memory = [0] * 256
 
-    PC = 0 # for accessing instructions
+    PC: int = 0 # for accessing instructions
 
     def dec_to_bin(dec:int) -> str:
         bin_str = ""
@@ -152,31 +152,36 @@ def main():
             registers[reg_dict[reg.lower()]] = (registers[reg_dict[reg.lower()]] - 1) & 0xF
 
         elif current_line == "and-ba":
-            ACC = ACC & registers[RB]
+            mem_value = memory[bin_to_dec(dec_to_bin(registers[RB]).zfill(4) + dec_to_bin(registers[RA]).zfill(4))]
+            ACC = mem_value & ACC
         elif current_line == "xor-ba":
-            ACC = ACC ^ registers[RB]
+            mem_value = memory[bin_to_dec(dec_to_bin(registers[RB]).zfill(4) + dec_to_bin(registers[RA]).zfill(4))]
+            ACC = mem_value ^ ACC
         elif current_line == "or-ba":
-            ACC = ACC | registers[RB]
+            mem_value = memory[bin_to_dec(dec_to_bin(registers[RB]).zfill(4) + dec_to_bin(registers[RA]).zfill(4))]
+            ACC = mem_value | ACC
+            
         elif current_line == "and*-mba":
-            addr = bin_to_dec(dec_to_bin(registers[RB]) + dec_to_bin(registers[RA]))
+            addr = bin_to_dec(dec_to_bin(registers[RB]).zfill(4) + dec_to_bin(registers[RA]).zfill(4))
             memory[addr] &= ACC
         elif current_line == "xor*-mba":
-            addr = bin_to_dec(dec_to_bin(registers[RB]) + dec_to_bin(registers[RA]))
+            addr = bin_to_dec(dec_to_bin(registers[RB]).zfill(4) + dec_to_bin(registers[RA]).zfill(4))
             memory[addr] ^= ACC
         elif current_line == "or*-mba":
-            addr = bin_to_dec(dec_to_bin(registers[RB]) + dec_to_bin(registers[RA]))
+            addr = bin_to_dec(dec_to_bin(registers[RB]).zfill(4) + dec_to_bin(registers[RA]).zfill(4))
             memory[addr] |= ACC
+            
         elif current_line == "clr-cf":
             CF = 0
         elif current_line == "set-cf":
             CF = 1
+            
         elif current_line == "ret":
-            PC = TEMP
-            continue
-        elif current_line == "retc":
-            PC = TEMP
-            CF = 1
-            continue
+            bin_pc = dec_to_bin(PC).zfill(16)
+            bin_temp = dec_to_bin(TEMP).zfill(16)
+            PC = bin_to_dec(bin_pc[:4] + bin_temp[4:])
+            TEMP = 0
+            
         elif current_line == "inc":
             ACC = (ACC + 1) & 0xF
         elif current_line == "bcd":
