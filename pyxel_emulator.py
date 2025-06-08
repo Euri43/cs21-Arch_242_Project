@@ -9,6 +9,10 @@ MMIO_START = 192
 MMIO_END = 241
 LED_PIXEL_SIZE = 8  
 
+memory = [0] * 256
+prev_display_memory = [0] * (MMIO_END - MMIO_START + 1)
+display_needs_update = True
+
 def main():
     cli_args = sys.argv
     if len(cli_args) < 2:
@@ -37,8 +41,6 @@ def main():
 
     IOA: int = 0 # 4-bit wide i/o
     TEMP: int = 0
-    memory = [0] * 256
-
     PC: int = 0 # for accessing instructions
 
     def dec_to_bin(dec:int) -> str:
@@ -308,6 +310,20 @@ def update():
         pyxel.quit()
 
 def draw():
+    global prev_display_memory, display_needs_update
+
+    changed = False
+
+    for i in range(MMIO_END - MMIO_START + 1):
+        if memory[MMIO_START + i] != prev_display_memory[i]:
+            prev_display_memory[i] = memory[MMIO_START + i]
+            changed = True
+
+    if not changed and not display_needs_update:
+        return
+
+    display_needs_update = False
+
     pyxel.cls(0)  # Clear screen with black
     for row in range(DISPLAY_HEIGHT):
         if MMIO_START + row >= MEMORY_SIZE:
@@ -322,7 +338,6 @@ def draw():
                     LED_PIXEL_SIZE,
                     7  # White color
                 )
-
         
     pyxel.run(update, draw)
 
