@@ -115,40 +115,42 @@ def main():
         elif identifier == "to":
             handle_to(current_line)
         elif current_line == "addc-mba":
-            value = memory[bin_to_dec(dec_to_bin(registers[RB]).zfill(4) + dec_to_bin(registers[RA]).zfill(4))]
-            result = ACC + value + CF
-            bin_res = dec_to_bin(result).zfill(4)
-            bin_CF = bin_res[:-4]
-            CF = 1 if len(bin_CF) > 0 else 0
-            ACC = bin_to_dec(bin_res[-4:])
+            mem_value = memory[bin_to_dec(dec_to_bin(registers[RB]).zfill(4) + dec_to_bin(registers[RA]).zfill(4))]
+            result = ACC + mem_value + CF
+            CF = 1 if result > 0xF else 0
+            ACC = result & 0xF
         elif current_line == "add-mba":
-            bin_res = dec_to_bin(ACC + memory[bin_to_dec(dec_to_bin(registers[RB]).zfill(4) + dec_to_bin(registers[RA]).zfill(4))])
-            bin_CF = bin_res[:-4]
-            CF = 1 if len(bin_CF) > 0 else 0
-            ACC = bin_to_dec(bin_res[-4:])
+            result = bin_to_dec(dec_to_bin(ACC + memory[bin_to_dec(dec_to_bin(registers[RB]).zfill(4) + dec_to_bin(registers[RA]).zfill(4))]))
+            CF = 1 if result < 0 else 0
+            ACC = result & 0xF
+            
         elif current_line == "subc-mba":
-            value = memory[bin_to_dec(dec_to_bin(registers[RB]) + dec_to_bin(registers[RA]))]
-            result = ACC - value - CF
+            mem_value = memory[bin_to_dec(dec_to_bin(registers[RB]).zfill(4) + dec_to_bin(registers[RA]).zfill(4))]
+            result = ACC - mem_value + CF
             CF = 1 if result < 0 else 0
             ACC = result & 0xF
         elif current_line == "sub-mba":
-            ACC = (ACC - memory[bin_to_dec(dec_to_bin(registers[RB]) + dec_to_bin(registers[RA]))]) & 0xF
+            ACC = (ACC - memory[bin_to_dec(dec_to_bin(registers[RB]).zfill(4) + dec_to_bin(registers[RA]).zfill(4))]) & 0xF
+
         elif current_line == "inc*-mba":
-            addr = bin_to_dec(dec_to_bin(registers[RB]) + dec_to_bin(registers[RA]))
+            addr = bin_to_dec(dec_to_bin(registers[RB]).zfill(4) + dec_to_bin(registers[RA]).zfill(4))
             memory[addr] = (memory[addr] + 1) & 0xF
         elif current_line == "dec*-mba":
-            addr = bin_to_dec(dec_to_bin(registers[RB]) + dec_to_bin(registers[RA]))
+            addr = bin_to_dec(dec_to_bin(registers[RB]).zfill(4) + dec_to_bin(registers[RA]).zfill(4))
             memory[addr] = (memory[addr] - 1) & 0xF
         elif current_line == "inc*-mdc":
-            addr = bin_to_dec(dec_to_bin(registers[RD]) + dec_to_bin(registers[RC]))
+            addr = bin_to_dec(dec_to_bin(registers[RD]).zfill(4) + dec_to_bin(registers[RC]).zfill(4))
             memory[addr] = (memory[addr] + 1) & 0xF
         elif current_line == "dec*-mdc":
-            addr = bin_to_dec(dec_to_bin(registers[RD]) + dec_to_bin(registers[RC]))
+            addr = bin_to_dec(dec_to_bin(registers[RD]).zfill(4) + dec_to_bin(registers[RC]).zfill(4))
             memory[addr] = (memory[addr] - 1) & 0xF
-        elif current_line == "inc*-reg":
-            registers[RA] = (registers[RA] + 1) & 0xF
+        elif current_line.startswith("inc*-reg"):
+            reg = current_line.split(" ")[1]
+            registers[reg_dict[reg.lower()]] = (registers[reg_dict[reg.lower()]] + 1) & 0xF
         elif current_line == "dec*-reg":
-            registers[RA] = (registers[RA] - 1) & 0xF
+            reg = current_line.split(" ")[1]
+            registers[reg_dict[reg.lower()]] = (registers[reg_dict[reg.lower()]] - 1) & 0xF
+
         elif current_line == "and-ba":
             ACC = ACC & registers[RB]
         elif current_line == "xor-ba":
