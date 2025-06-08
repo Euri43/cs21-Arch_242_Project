@@ -243,36 +243,40 @@ def main():
         elif current_line.startswith("b-bit "):
             _, k, imm = current_line.split(" ")
             if (ACC >> int(k)) & 1:
-                PC = int(bin_to_dec(dec_to_bin(PC)[:5] + dec_to_bin(int(imm)).zfill(11)))
+                PC = bin_to_dec(dec_to_bin(PC).zfill(16)[:5] + dec_to_bin(int(imm)).zfill(11))
                 
         elif current_line.startswith("bnz-a"):
             target = int(current_line.split(" ")[1])
             if registers[RA] != 0:
-                PC = bin_to_dec(dec_to_bin(PC)[:5] + dec_to_bin(int(target)))
+                PC = bin_to_dec(dec_to_bin(PC).zfill(16)[:5] + dec_to_bin(int(target)).zfill(11))
                 
         elif current_line.startswith("bnz-b"):
             target = int(current_line.split(" ")[1])
             if registers[RB] != 0:
-                PC = bin_to_dec(dec_to_bin(PC)[:5] + dec_to_bin(int(target)))
+                PC = bin_to_dec(dec_to_bin(PC).zfill(16)[:5] + dec_to_bin(int(target)).zfill(11))
 
-        elif current_line.startswith("beqz"):
-            target = int(current_line.split(" ")[-1])
-            if ACC == 0:
-                PC = target
-        elif current_line.startswith("bnez"):
-            target = int(current_line.split(" ")[-1])
+        elif current_line.startswith("beqz "):
+            target = int(current_line.split(" ")[1])
             if ACC != 0:
-                PC = target
+                PC = bin_to_dec(dec_to_bin(PC).zfill(16)[:5] + dec_to_bin(int(target)).zfill(11))
+        elif current_line.startswith("bnez "):
+            target = int(current_line.split(" ")[1])
+            if ACC == 0:
+                PC = bin_to_dec(dec_to_bin(PC).zfill(16)[:5] + dec_to_bin(int(target)).zfill(11))
+
+                
         elif current_line.startswith("beqz-cf"):
-            target = int(current_line.split(" ")[-1])
+            target = int(current_line.split(" ")[1])
             if CF == 0:
-                PC = target
+                PC = bin_to_dec(dec_to_bin(PC).zfill(16)[:5] + dec_to_bin(int(target)).zfill(11))
         elif current_line.startswith("bnez-cf"):
-            target = int(current_line.split(" ")[-1])
+            target = int(current_line.split(" ")[1])
             if CF != 0:
-                PC = target
+                PC = bin_to_dec(dec_to_bin(PC).zfill(16)[:5] + dec_to_bin(int(target)).zfill(11))
+                
+                
         elif current_line.startswith("bnz-d"):
-            target = int(current_line.split(" ")[-1])
+            target = int(current_line.split(" ")[1])
             if registers[RD] != 0:
                 PC = target
         elif current_line.startswith("b "):
