@@ -20,95 +20,22 @@ def main():
     RC = 2
     RD = 3
     RE = 4
-    RF = 5
     reg_dict = {
         "ra": 0,
         "rb": 1,
         "rc": 2,
         "rd": 3,
         "re": 4,
-        "rf": 5
     }
-    registers = [0] * 6
+    registers = [0] * 5
     ACC: int = 0 # 4-bit accumulator
     CF: int = 0 # 1-bit carry flag
 
-    TIMER: int = 0 # 8-bit timer
-
-    IOA, IOB, IOC = 0, 0, 0 # 4-bit wide i/o
+    IOA = 0 # 4-bit wide i/o
 
     memory = [0] * 256
 
     PC = 0 # for accessing instructions
-
-
-    # for reference only!!
-    bin_dict = {
-        "from-mba": '00000100',
-        "to-mba": '00000101',
-        "from-mdc": '00000110',
-        "to-mdc": "00000111",
-        "addc-mba": "00001000",
-        "add-mba": "00001001",
-        "subc-mba": "00001010",
-        "sub-mba": "00001011",
-        "inc*-mba": "00001100",
-        "dec*-mba": "00001101",
-        "inc*-mdc": "00001110",
-        "dec*-mdc": "00001111",
-        "inc*-reg": "0001RRR0",
-        "dec*-reg": "0001RRR1",
-        "and-ba": "00011010",
-        "xor-ba": "00011011",
-        "or-ba": "00011100",
-        "and*-mba": "00011101",
-        "xor*-mba": "00011110",
-        "or*-mba": "00011111",
-        "to-reg": "0010RRR0",
-        "from-reg": "0010RRR1",
-        "clr-cf": "00101010",
-        "set-cf": "00101011",
-        "set-ei": "00101100",
-        "clr-ei": "00101101",
-        "ret": "00101110",
-        "retc": "00101111",
-        "from-pa": "00110000",
-        "inc": "00110001",
-        "to-ioa": "00110010",
-        "to-iob": "00110011",
-        "to-ioc": "00110100",
-        "bcd": "00110110",
-        "shutdown": "0011011100111110",
-        "timer-start": "00111000",
-        "timer-end": "00111001",
-        "from-timerl": "00111010",
-        "from-timerh": "00111011",
-        "to-timerl": "00111100",
-        "to-timerh": "00111101",
-        "nop": "00111110",
-        "dec": "00111111",
-        "add": "010000000000iiii",
-        "sub": "010000010000iiii",
-        "and": "010000100000iiii",
-        "xor": "010000110000iiii",
-        "or": "010001000000iiii",
-        "r4": "010001100000iiii",
-        "timer": "010001110000iiii",
-        "rarb": "0101XXXX0000YYYY",
-        "rcrd": "0101XXXX0000YYYY",
-        "acc": "0111iiii",
-        "b-bit": "100KKBBBAAAAAAAA",
-        "bnz-a": "10100BBBAAAAAAAA",
-        "bnz-b": "10101BBBAAAAAAAA",
-        "beqz": "10110BBBAAAAAAAA",
-        "bnez": "10111BBBAAAAAAAA",
-        "beqz-cf": "11000BBBAAAAAAAA",
-        "bnez-cf": "11001BBBAAAAAAAA",
-        "b-timer": "11010BBBAAAAAAAA",
-        "bnz-d": "11011BBBAAAAAAAA",
-        "b": "1110BBBBAAAAAAAA",
-        "call": "1111BBBBAAAAAAAA",
-    }
 
     def dec_to_bin(dec:int) -> str:
         bin_str = ""
@@ -150,41 +77,27 @@ def main():
             print("no such rotation instruction")
         ACC = bin_to_dec(bin_acc)
     def handle_from(current_line: str):
-        nonlocal ACC, TIMER
+        nonlocal ACC
         action = current_line.split("-")[1]
         if action == "mba":
             ACC = memory[bin_to_dec(dec_to_bin(registers[RB]) + dec_to_bin(registers[RA]))]
-        elif action == "timerl":
-            ACC = bin_to_dec(dec_to_bin(TIMER).zfill(8)[4:])
-        elif action == "timerh":
-            ACC = bin_to_dec(dec_to_bin(TIMER).zfill(8)[:4])
         elif action == "mdc":
             ACC = memory[bin_to_dec(dec_to_bin(registers[RD]).zfill(4) + dec_to_bin(registers[RC]).zfill(4))]
-        elif action in ['ra', 'rb', 'rc', 'rd', 're', 'rf']:
+        elif action in ['ra', 'rb', 'rc', 'rd', 're']:
             ACC = registers[reg_dict[action]]
-        elif action == "pa":
-            pass
         else:
             print("no such from instruction")
     def handle_to(current_line: str):
-        nonlocal ACC, IOA, IOB, IOC, TIMER
+        nonlocal ACC, IOA
         action = current_line.split("-")[1]
         if action == "mba":
             memory[bin_to_dec(dec_to_bin(registers[RB]) + dec_to_bin(registers[RA]))] = ACC
-        elif action == "timerl":
-            TIMER = bin_to_dec(dec_to_bin(TIMER).zfill(8)[:4] + dec_to_bin(ACC).zfill(4))
-        elif action == "timerh":
-            TIMER = bin_to_dec(dec_to_bin(ACC).zfill(4) + dec_to_bin(TIMER).zfill(8)[4:])
         elif action == "mdc":
             memory[bin_to_dec(dec_to_bin(registers[RD]).zfill(4) + dec_to_bin(registers[RC]).zfill(4))] = ACC
-        elif action in ['ra', 'rb', 'rc', 'rd', 're', 'rf']:
+        elif action in ['ra', 'rb', 'rc', 'rd', 're']:
             registers[reg_dict[action]] = ACC
         elif action == "ioa":
             IOA = ACC
-        elif action == "iob":
-            IOB = ACC
-        elif action == "ioc":
-            IOC = ACC
         else:
             print("no such to instruction")
         
@@ -254,10 +167,6 @@ def main():
             CF = 0
         elif current_line == "set-cf":
             CF = 1
-        elif current_line == "set-ei":
-            EI = 1
-        elif current_line == "clr-ei":
-            EI = 0
         elif current_line == "ret":
             PC = TEMP
             continue
@@ -269,22 +178,10 @@ def main():
             ACC = (ACC + 1) & 0xF
         elif current_line == "to-ioa":
             memory[IOA] = ACC
-        elif current_line == "to-iob":
-            memory[IOB] = ACC
-        elif current_line == "to-ioc":
-            memory[IOC] = ACC
         elif current_line == "bcd":
             ACC = ((ACC // 10) << 4) | (ACC % 10)
         elif current_line == "shutdown":
             pyxel.quit()
-        elif current_line == "timer-start":
-            TIMER_RUNNING = True
-        elif current_line == "timer-end":
-            TIMER_RUNNING = False
-        elif current_line == "to-timerl":
-            TIMERL = ACC
-        elif current_line == "to-timerh":
-            TIMERH = ACC
         elif current_line == "nop":
             pass
         elif current_line == "dec":
@@ -307,8 +204,6 @@ def main():
         elif current_line.startswith("r4 "):
             imm = int(current_line.split()[1])
             ACC = (ACC << imm) & 0xF
-        elif current_line.startswith("timer "):
-            TIMER = int(current_line.split()[1])
         elif current_line.startswith("rarb "):
             imm = int(current_line.split()[1])
             registers[RB] = ((registers[RB] >> imm) | (registers[RB] << (4 - imm))) & 0xF
@@ -350,11 +245,6 @@ def main():
         elif current_line.startswith("bnez-cf"):
             target = int(current_line.split()[-1])
             if CF != 0:
-                PC = target
-                continue
-        elif current_line.startswith("b-timer"):
-            target = int(current_line.split()[-1])
-            if TIMER_RUNNING:
                 PC = target
                 continue
         elif current_line.startswith("bnz-d"):
