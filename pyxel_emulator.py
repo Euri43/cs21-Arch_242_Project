@@ -80,7 +80,7 @@ def main():
         nonlocal ACC
         action = current_line.split("-")[1]
         if action == "mba":
-            ACC = bin_to_dec(dec_to_bin(memory[bin_to_dec(dec_to_bin(registers[RB]) + dec_to_bin(registers[RA]))]).zfill(4)[-4:])
+            ACC = bin_to_dec(dec_to_bin(memory[bin_to_dec(dec_to_bin(registers[RB]).zfill(4) + dec_to_bin(registers[RA]).zfill(4))]).zfill(4)[-4:])
         elif action == "mdc":
             ACC = bin_to_dec(dec_to_bin(memory[bin_to_dec(dec_to_bin(registers[RD]).zfill(4) + dec_to_bin(registers[RC]).zfill(4))]).zfill(4)[-4:])
         elif action == "reg":
@@ -94,7 +94,7 @@ def main():
         nonlocal ACC, IOA
         action = current_line.split("-")[1]
         if action == "mba":
-            memory[bin_to_dec(dec_to_bin(registers[RB]) + dec_to_bin(registers[RA]))] = ACC
+            memory[bin_to_dec(dec_to_bin(registers[RB]).zfill(4) + dec_to_bin(registers[RA]).zfill(4))] = ACC
         elif action == "mdc":
             memory[bin_to_dec(dec_to_bin(registers[RD]).zfill(4) + dec_to_bin(registers[RC]).zfill(4))] = ACC
         elif action == "reg":
