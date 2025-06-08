@@ -97,10 +97,9 @@ def main():
             memory[bin_to_dec(dec_to_bin(registers[RB]) + dec_to_bin(registers[RA]))] = ACC
         elif action == "mdc":
             memory[bin_to_dec(dec_to_bin(registers[RD]).zfill(4) + dec_to_bin(registers[RC]).zfill(4))] = ACC
-        elif action in ['ra', 'rb', 'rc', 'rd', 're']:
-            registers[reg_dict[action]] = ACC
-        elif action == "ioa":
-            IOA = ACC
+        elif action == "reg":
+            reg = current_line.split(" ")[1]
+            registers[reg_dict[reg.lower()]] = ACC
         else:
             print("no such to instruction")
         
