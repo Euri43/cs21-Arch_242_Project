@@ -117,6 +117,7 @@ def dec_to_bin(dec:int) -> str:
         else:
             bin_str = "0" + bin_str
         dec //= 2
+        
     return bin_str
 
 def parse_inst_to_bin(i:str) -> str:
