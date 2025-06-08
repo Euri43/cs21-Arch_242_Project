@@ -194,6 +194,7 @@ def main():
             pyxel.quit()
             
         elif current_line == "nop":
+            PC += 1
             continue
         
         elif current_line == "dec":
@@ -244,46 +245,57 @@ def main():
             _, k, imm = current_line.split(" ")
             if (ACC >> int(k)) & 1:
                 PC = bin_to_dec(dec_to_bin(PC).zfill(16)[:5] + dec_to_bin(int(imm)).zfill(11))
-                
+                continue
+            
         elif current_line.startswith("bnz-a"):
             target = int(current_line.split(" ")[1])
             if registers[RA] != 0:
                 PC = bin_to_dec(dec_to_bin(PC).zfill(16)[:5] + dec_to_bin(int(target)).zfill(11))
+                continue
                 
         elif current_line.startswith("bnz-b"):
             target = int(current_line.split(" ")[1])
             if registers[RB] != 0:
                 PC = bin_to_dec(dec_to_bin(PC).zfill(16)[:5] + dec_to_bin(int(target)).zfill(11))
+                continue
 
         elif current_line.startswith("beqz "):
             target = int(current_line.split(" ")[1])
             if ACC != 0:
                 PC = bin_to_dec(dec_to_bin(PC).zfill(16)[:5] + dec_to_bin(int(target)).zfill(11))
+                continue
         elif current_line.startswith("bnez "):
             target = int(current_line.split(" ")[1])
             if ACC == 0:
                 PC = bin_to_dec(dec_to_bin(PC).zfill(16)[:5] + dec_to_bin(int(target)).zfill(11))
+                continue
 
                 
         elif current_line.startswith("beqz-cf"):
             target = int(current_line.split(" ")[1])
             if CF == 0:
                 PC = bin_to_dec(dec_to_bin(PC).zfill(16)[:5] + dec_to_bin(int(target)).zfill(11))
+                continue
         elif current_line.startswith("bnez-cf"):
             target = int(current_line.split(" ")[1])
             if CF != 0:
                 PC = bin_to_dec(dec_to_bin(PC).zfill(16)[:5] + dec_to_bin(int(target)).zfill(11))
+                continue
                 
                 
         elif current_line.startswith("bnz-d"):
             target = int(current_line.split(" ")[1])
             if registers[RD] != 0:
-                PC = target
+                PC = bin_to_dec(dec_to_bin(PC).zfill(16)[:5] + dec_to_bin(int(target)).zfill(11))
+                continue
         elif current_line.startswith("b "):
-            PC = int(current_line.split(" ")[1])
+            target = int(current_line.split(" ")[1])
+            PC = bin_to_dec(dec_to_bin(PC).zfill(16)[:4] + dec_to_bin(int(target)).zfill(12))
+            continue
         elif current_line.startswith("call "):
             TEMP = PC + 1
-            PC = int(current_line.split(" ")[1])
+            PC = bin_to_dec(dec_to_bin(PC).zfill(16)[:4] + dec_to_bin(int(target)).zfill(12))
+            continue
     PC += 1
 
 def update():
