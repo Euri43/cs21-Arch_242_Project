@@ -300,6 +300,7 @@ def main():
             continue
         elif current_line.startswith("call "):
             TEMP = PC + 2
+            target = int(current_line.split(" ")[1])
             PC = bin_to_dec(dec_to_bin(PC).zfill(16)[:4] + dec_to_bin(int(target)).zfill(12))
             continue
 
@@ -311,7 +312,6 @@ def update():
 
 def draw():
     global prev_display_memory, display_needs_update
-
     changed = False
 
     for i in range(MMIO_END - MMIO_START + 1):
@@ -329,7 +329,7 @@ def draw():
         if MMIO_START + row >= MEMORY_SIZE:
             break
         row_data = memory[MMIO_START + row]  # Get 8-bit row
-        for col in range(8):  # Only 8 columns shown
+        for col in range(8):                    # Only 8 columns shown
             if (row_data >> (7 - col)) & 1:
                 pyxel.rect(
                     col * LED_PIXEL_SIZE,
