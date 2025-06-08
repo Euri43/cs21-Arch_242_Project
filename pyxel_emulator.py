@@ -106,7 +106,7 @@ def main():
     # reading the input.asm file
     f = [line for line in open(f'./{cli_args[1]}').read().split("\n") if line.replace(' ', '') != '']
     while PC < len(f):
-        current_line = f[PC]
+        current_line = f[PC // 2]
         identifier = current_line.split("-")[0]
         if identifier == "rot":
             handle_rotations(current_line)
@@ -293,10 +293,10 @@ def main():
             PC = bin_to_dec(dec_to_bin(PC).zfill(16)[:4] + dec_to_bin(int(target)).zfill(12))
             continue
         elif current_line.startswith("call "):
-            TEMP = PC + 1
+            TEMP = PC + 2
             PC = bin_to_dec(dec_to_bin(PC).zfill(16)[:4] + dec_to_bin(int(target)).zfill(12))
             continue
-    PC += 1
+    PC += 2
 
 def update():
     if pyxel.btnp(pyxel.KEY_Q):
