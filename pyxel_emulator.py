@@ -13,6 +13,24 @@ memory = [0] * 256
 prev_display_memory = [0] * (MMIO_END - MMIO_START + 1)
 display_needs_update = True
 
+def dec_to_bin(dec:int) -> str:
+    bin_str = ""
+    while dec > 0:
+        if dec % 2 == 1:
+            bin_str = "1" + bin_str
+        else:
+            bin_str = "0" + bin_str
+        dec //= 2
+    return bin_str
+
+def bin_to_dec(bin_str:str) -> int:
+    power = len(bin_str) - 1
+    ret = 0
+    for i in bin_str:
+        ret += int(i) * pow(2, power)
+        power -= 1
+    return ret
+
 def main():
     cli_args = sys.argv
     if len(cli_args) < 2:
@@ -41,23 +59,6 @@ def main():
     TEMP: int = 0
     PC: int = 0 # for accessing instructions
 
-    def dec_to_bin(dec:int) -> str:
-        bin_str = ""
-        while dec > 0:
-            if dec % 2 == 1:
-                bin_str = "1" + bin_str
-            else:
-                bin_str = "0" + bin_str
-            dec //= 2
-        return bin_str
-
-    def bin_to_dec(bin_str:str) -> int:
-        power = len(bin_str) - 1
-        ret = 0
-        for i in bin_str:
-            ret += int(i) * pow(2, power)
-            power -= 1
-        return ret
 
     # function for handling rotations
     def handle_rotations(current_line: str):
@@ -301,43 +302,29 @@ def main():
             target = int(current_line.split(" ")[1])
             PC = bin_to_dec(dec_to_bin(PC).zfill(16)[:4] + dec_to_bin(int(target)).zfill(12))
             continue
-
-    PC += 2
+        PC += 2
+    pyxel.run(update, draw)
 
 def update():
     if pyxel.btnp(pyxel.KEY_Q):
         pyxel.quit()
 
 def draw():
-    global prev_display_memory, display_needs_update
-    changed = False
-
-    for i in range(MMIO_END - MMIO_START + 1):
-        if memory[MMIO_START + i] != prev_display_memory[i]:
-            prev_display_memory[i] = memory[MMIO_START + i]
-            changed = True
-
-    if not changed and not display_needs_update:
-        return
-
-    display_needs_update = False
-
     pyxel.cls(0)  # Clear screen with black
-    for row in range(DISPLAY_HEIGHT):
-        if MMIO_START + row >= MEMORY_SIZE:
-            break
-        row_data = memory[MMIO_START + row]  # Get 8-bit row
-        for col in range(8):                    # Only 8 columns shown
-            if (row_data >> (7 - col)) & 1:
+    index = 0
+    for i in range(MMIO_START, MMIO_END):
+        col_data = memory[i] # shift 4 since that's the only part relevant ata
+        bin_col_data = dec_to_bin(col_data).zfill(8)[4:]
+        for bit in range(4):
+            if bin_col_data[bit] == "1":
                 pyxel.rect(
-                    col * LED_PIXEL_SIZE,
-                    row * LED_PIXEL_SIZE,
+                    (index // 5) * LED_PIXEL_SIZE,
+                    (((index % 5)*5) + bit) * LED_PIXEL_SIZE,
                     LED_PIXEL_SIZE,
                     LED_PIXEL_SIZE,
-                    7  # White color
+                    7
                 )
+        index += 1
         
-    pyxel.run(update, draw)
-
 if __name__ == "__main__":
     main()
