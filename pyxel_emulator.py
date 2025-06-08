@@ -32,7 +32,7 @@ def main():
     CF: int = 0 # 1-bit carry flag
 
     IOA = 0 # 4-bit wide i/o
-
+    TEMP = 0
     memory = [0] * 256
 
     PC = 0 # for accessing instructions
@@ -80,11 +80,14 @@ def main():
         nonlocal ACC
         action = current_line.split("-")[1]
         if action == "mba":
-            ACC = memory[bin_to_dec(dec_to_bin(registers[RB]) + dec_to_bin(registers[RA]))]
+            ACC = bin_to_dec(dec_to_bin(memory[bin_to_dec(dec_to_bin(registers[RB]) + dec_to_bin(registers[RA]))]).zfill(4)[-4:])
         elif action == "mdc":
-            ACC = memory[bin_to_dec(dec_to_bin(registers[RD]).zfill(4) + dec_to_bin(registers[RC]).zfill(4))]
-        elif action in ['ra', 'rb', 'rc', 'rd', 're']:
-            ACC = registers[reg_dict[action]]
+            ACC = bin_to_dec(dec_to_bin(memory[bin_to_dec(dec_to_bin(registers[RD]).zfill(4) + dec_to_bin(registers[RC]).zfill(4))]).zfill(4)[-4:])
+        elif action == "reg":
+            reg = current_line.split(" ")[1]
+            ACC = registers[reg_dict[reg.lower()]]
+        elif action == "ioa":
+            ACC = IOA
         else:
             print("no such from instruction")
     def handle_to(current_line: str):
