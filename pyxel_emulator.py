@@ -108,10 +108,47 @@ def main():
             registers[reg_dict[reg.lower()]] = ACC
         else:
             print("no such to instruction")
+    def draw():
+        nonlocal RE, registers
+        pyxel.cls(0)  # Clear screen with black
+        for col in range(DISPLAY_WIDTH * LED_PIXEL_SIZE):
+            pyxel.rect(
+                col,
+                (DISPLAY_WIDTH * LED_PIXEL_SIZE) + 1,
+                1,
+                1,
+                7
+            )
+        index = 0
+        for i in range(MMIO_START, MMIO_END):
+            col_data = memory[i] # shift 4 since that's the only part relevant ata
+            bin_col_data = dec_to_bin(col_data).zfill(8)[4:]
+            for bit in range(4):
+                if bin_col_data[bit] == "1":
+                    pyxel.rect(
+                        (index // 5) * LED_PIXEL_SIZE,
+                        (((index % 5)*5) + bit) * LED_PIXEL_SIZE,
+                        LED_PIXEL_SIZE,
+                        LED_PIXEL_SIZE,
+                        7
+                    )
+            index += 1
         
-    # reading the input.asm file
+        pyxel.text(
+            5*LED_PIXEL_SIZE,
+            15*LED_PIXEL_SIZE,
+            str(registers[RE]),
+            7
+        )
+        
     f = [line for line in open(f'./{cli_args[1]}').read().split("\n") if line.replace(' ', '') != '']
-    while PC < len(f):
+    def update():
+        nonlocal PC, ACC, CF, RA, RB, RC, RD, RE, TEMP, f
+        if PC >= (len(f)*2):
+            pyxel.quit()
+        if pyxel.btnp(pyxel.KEY_Q):
+            pyxel.quit()
+        # reading the input.asm file
         current_line = f[PC // 2]
         identifier = current_line.split("-")[0]
         if identifier == "rot":
@@ -199,8 +236,8 @@ def main():
             pyxel.quit()
             
         elif current_line == "nop":
-            PC += 1
-            continue
+            PC += 2
+            return
         
         elif current_line == "dec":
             ACC = (ACC - 1) & 0xF
@@ -227,7 +264,7 @@ def main():
             
         elif current_line.startswith("r4 "):
             imm = int(current_line.split(" ")[1]) % 16
-            RF = imm & 0xF
+            RE = imm & 0xF
             
         elif current_line.startswith("rarb "):
             imm = dec_to_bin(int(current_line.split(" ")[1]) % 16).zfill(8)
@@ -250,81 +287,63 @@ def main():
             _, k, imm = current_line.split(" ")
             if (ACC >> int(k)) & 1:
                 PC = bin_to_dec(dec_to_bin(PC).zfill(16)[:5] + dec_to_bin(int(imm)).zfill(11))
-                continue
+                return
             
         elif current_line.startswith("bnz-a"):
             target = int(current_line.split(" ")[1])
             if registers[RA] != 0:
                 PC = bin_to_dec(dec_to_bin(PC).zfill(16)[:5] + dec_to_bin(int(target)).zfill(11))
-                continue
+                return
                 
         elif current_line.startswith("bnz-b"):
             target = int(current_line.split(" ")[1])
             if registers[RB] != 0:
                 PC = bin_to_dec(dec_to_bin(PC).zfill(16)[:5] + dec_to_bin(int(target)).zfill(11))
-                continue
+                return
 
         elif current_line.startswith("beqz "):
             target = int(current_line.split(" ")[1])
             if ACC != 0:
                 PC = bin_to_dec(dec_to_bin(PC).zfill(16)[:5] + dec_to_bin(int(target)).zfill(11))
-                continue
+                return
         elif current_line.startswith("bnez "):
             target = int(current_line.split(" ")[1])
             if ACC == 0:
                 PC = bin_to_dec(dec_to_bin(PC).zfill(16)[:5] + dec_to_bin(int(target)).zfill(11))
-                continue
+                return
 
                 
         elif current_line.startswith("beqz-cf"):
             target = int(current_line.split(" ")[1])
             if CF == 0:
                 PC = bin_to_dec(dec_to_bin(PC).zfill(16)[:5] + dec_to_bin(int(target)).zfill(11))
-                continue
+                return
         elif current_line.startswith("bnez-cf"):
             target = int(current_line.split(" ")[1])
             if CF != 0:
                 PC = bin_to_dec(dec_to_bin(PC).zfill(16)[:5] + dec_to_bin(int(target)).zfill(11))
-                continue
-                
+                return
                 
         elif current_line.startswith("bnz-d"):
             target = int(current_line.split(" ")[1])
             if registers[RD] != 0:
                 PC = bin_to_dec(dec_to_bin(PC).zfill(16)[:5] + dec_to_bin(int(target)).zfill(11))
-                continue
+                return
         elif current_line.startswith("b "):
             target = int(current_line.split(" ")[1])
             PC = bin_to_dec(dec_to_bin(PC).zfill(16)[:4] + dec_to_bin(int(target)).zfill(12))
-            continue
+            return
         elif current_line.startswith("call "):
             TEMP = PC + 2
             target = int(current_line.split(" ")[1])
             PC = bin_to_dec(dec_to_bin(PC).zfill(16)[:4] + dec_to_bin(int(target)).zfill(12))
-            continue
+            return
         PC += 2
+
+    
     pyxel.run(update, draw)
 
-def update():
-    if pyxel.btnp(pyxel.KEY_Q):
-        pyxel.quit()
 
-def draw():
-    pyxel.cls(0)  # Clear screen with black
-    index = 0
-    for i in range(MMIO_START, MMIO_END):
-        col_data = memory[i] # shift 4 since that's the only part relevant ata
-        bin_col_data = dec_to_bin(col_data).zfill(8)[4:]
-        for bit in range(4):
-            if bin_col_data[bit] == "1":
-                pyxel.rect(
-                    (index // 5) * LED_PIXEL_SIZE,
-                    (((index % 5)*5) + bit) * LED_PIXEL_SIZE,
-                    LED_PIXEL_SIZE,
-                    LED_PIXEL_SIZE,
-                    7
-                )
-        index += 1
         
 if __name__ == "__main__":
     main()
