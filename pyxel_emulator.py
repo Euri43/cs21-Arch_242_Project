@@ -153,7 +153,7 @@ def main():
         elif current_line.startswith("inc*-reg"):
             reg = current_line.split(" ")[1]
             registers[reg_dict[reg.lower()]] = (registers[reg_dict[reg.lower()]] + 1) & 0xF
-        elif current_line == "dec*-reg":
+        elif current_line.startswith("dec*-reg"):
             reg = current_line.split(" ")[1]
             registers[reg_dict[reg.lower()]] = (registers[reg_dict[reg.lower()]] - 1) & 0xF
 
