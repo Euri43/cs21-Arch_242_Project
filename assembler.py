@@ -124,7 +124,6 @@ def parse_inst_to_bin(i:str) -> str:
     inst = split_inst[0]
     imm = split_inst[1] if len(split_inst) > 1 else None
     imm_2 = split_inst[2] if len(split_inst) > 2 else None
-    #imm_2 = split_inst[1] if len(split_inst) > 2 else None
 
     bin_str = bin_dict[inst]
     if imm:
