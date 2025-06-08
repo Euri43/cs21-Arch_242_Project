@@ -143,11 +143,28 @@ def main():
         
     f = [line for line in open(f'./{cli_args[1]}').read().split("\n") if line.replace(' ', '') != '']
     def update():
-        nonlocal PC, ACC, CF, RA, RB, RC, RD, RE, TEMP, f
+        nonlocal PC, ACC, CF, RA, RB, RC, RD, RE, TEMP, f, IOA
         if PC >= (len(f)*2):
             pyxel.quit()
         if pyxel.btnp(pyxel.KEY_Q):
             pyxel.quit()
+        if pyxel.btn(pyxel.KEY_UP):
+            IOA = IOA | 0b0001
+        else:
+            IOA = IOA & 0b1110
+        if pyxel.btn(pyxel.KEY_DOWN):
+            IOA = IOA | 0b0010
+        else:
+            IOA = IOA & 0b1101
+        if pyxel.btn(pyxel.KEY_LEFT):
+            IOA = IOA | 0b0100
+        else:
+            IOA = IOA & 0b1011
+        if pyxel.btn(pyxel.KEY_RIGHT):
+            IOA = IOA | 0b1000
+        else:
+            IOA = IOA & 0b0111
+        
         # reading the input.asm file
         current_line = f[PC // 2]
         identifier = current_line.split("-")[0]
