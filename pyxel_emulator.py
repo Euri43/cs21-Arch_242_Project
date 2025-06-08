@@ -3,16 +3,20 @@ import sys
 
 # Constants
 MEMORY_SIZE = 256
-NUM_REGISTERS = 5
-IOA_ADDR = 0xF0
-LED_START_ADDR = 192
-LED_END_ADDR = 241
-MATRIX_ROWS = 20
-MATRIX_COLS = 10
+DISPLAY_WIDTH = 10
+DISPLAY_HEIGHT = 20
+MMIO_START = 192
+MMIO_END = 241
+LED_PIXEL_SIZE = 8  
 
 def main():
     cli_args = sys.argv
-    pyxel.init(80, 160)
+    if len(cli_args) < 2:
+        print("Usage: python pyxel_emulator.py <assembly_file.asm>")
+        return
+    
+    pyxel.init(DISPLAY_WIDTH * LED_PIXEL_SIZE, DISPLAY_HEIGHT * LED_PIXEL_SIZE)
+    
 
     # used to map the register name to the array index
     RA = 0
@@ -381,4 +385,5 @@ def update():
         
     pyxel.run(update, draw)
 
-main()
+if __name__ == "__main__":
+    main()
