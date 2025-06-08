@@ -88,9 +88,9 @@ def main():
             ACC = bin_to_dec(dec_to_bin(memory[bin_to_dec(dec_to_bin(registers[RB]).zfill(4) + dec_to_bin(registers[RA]).zfill(4))]).zfill(4)[-4:])
         elif action == "mdc":
             ACC = bin_to_dec(dec_to_bin(memory[bin_to_dec(dec_to_bin(registers[RD]).zfill(4) + dec_to_bin(registers[RC]).zfill(4))]).zfill(4)[-4:])
-        elif action == "reg":
+        elif action.startswith("reg"):
             reg = current_line.split(" ")[1]
-            ACC = registers[reg_dict[reg.lower()]]
+            ACC = registers[int(reg)]
         elif action == "ioa":
             ACC = IOA
         else:
@@ -103,9 +103,9 @@ def main():
             memory[bin_to_dec(dec_to_bin(registers[RB]).zfill(4) + dec_to_bin(registers[RA]).zfill(4))] = ACC
         elif action == "mdc":
             memory[bin_to_dec(dec_to_bin(registers[RD]).zfill(4) + dec_to_bin(registers[RC]).zfill(4))] = ACC
-        elif action == "reg":
+        elif action.startswith("reg"):
             reg = current_line.split(" ")[1]
-            registers[reg_dict[reg.lower()]] = ACC
+            registers[int(reg)] = ACC
         else:
             print("no such to instruction")
     def draw():
@@ -123,6 +123,7 @@ def main():
         for i in range(MMIO_START, MMIO_END):
             col_data = memory[i] # shift 4 since that's the only part relevant ata
             bin_col_data = dec_to_bin(col_data).zfill(8)[4:]
+            bin_col_data = bin_col_data[::-1]
             for bit in range(4):
                 if bin_col_data[bit] == "1":
                     pyxel.rect(
@@ -137,7 +138,7 @@ def main():
         pyxel.text(
             5*LED_PIXEL_SIZE,
             15*LED_PIXEL_SIZE,
-            str(registers[RE]),
+            str(memory[0]),
             7
         )
         
@@ -168,6 +169,13 @@ def main():
         # reading the input.asm file
         current_line = f[PC // 2]
         identifier = current_line.split("-")[0]
+
+        
+        
+        print(registers[4])
+
+        
+        
         if identifier == "rot":
             handle_rotations(current_line)
         elif identifier == "from":
@@ -206,10 +214,10 @@ def main():
             memory[addr] = (memory[addr] - 1) & 0xF
         elif current_line.startswith("inc*-reg"):
             reg = current_line.split(" ")[1]
-            registers[reg_dict[reg.lower()]] = (registers[reg_dict[reg.lower()]] + 1) & 0xF
+            registers[int(reg)] = (registers[int(reg)] + 1) & 0xF
         elif current_line.startswith("dec*-reg"):
             reg = current_line.split(" ")[1]
-            registers[reg_dict[reg.lower()]] = (registers[reg_dict[reg.lower()]] - 1) & 0xF
+            registers[int(reg)] = (registers[int(reg)] - 1) & 0xF
         elif current_line == "and-ba":
             mem_value = memory[bin_to_dec(dec_to_bin(registers[RB]).zfill(4) + dec_to_bin(registers[RA]).zfill(4))]
             ACC = mem_value & ACC
@@ -284,14 +292,13 @@ def main():
             RE = imm & 0xF
             
         elif current_line.startswith("rarb "):
-            imm = dec_to_bin(int(current_line.split(" ")[1]) % 16).zfill(8)
+            imm = dec_to_bin(int(current_line.split(" ")[1]) % 256).zfill(8)
             rb_val = imm[:4]
             ra_val = imm[4:]
             registers[RB] = bin_to_dec(rb_val)
             registers[RA] = bin_to_dec(ra_val)
-            
         elif current_line.startswith("rcrd "):
-            imm = dec_to_bin(int(current_line.split(" ")[1]) % 16).zfill(8)
+            imm = dec_to_bin(int(current_line.split(" ")[1]) % 256).zfill(8)
             rd_val = imm[:4]
             rc_val = imm[4:]
             registers[RD] = bin_to_dec(rd_val)

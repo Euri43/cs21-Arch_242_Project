@@ -1,27 +1,105 @@
-acc 5
-r4 9
-add 2
-sub 3
-xor 12
-to-reg ra
-from-reg rb
-inc*-reg rc
-dec*-reg rd
-b-bit 2 3 255
-bnz-a 2 127
-bnz-b 1 31
-bnz-d 7 255
-beqz 6 64
-bnez 5 128
-beqz-cf 0 10
-bnez-cf 3 100
-b 1 200
-call 2 222
-ret
-nop
-inc
-dec
-clr-cf
-set-cf
+rarb 212
+acc 8
+to-mba
+acc 1
+to-reg 4
+acc 0
 from-ioa
-bcd
+bnez 188
+dec
+bnez 132
+dec
+bnez 138
+dec
+bnez 188
+dec
+bnez 144
+dec
+bnez 150
+dec
+bnez 166
+dec
+bnez 184
+dec
+bnez 126
+dec
+bnez 110
+dec
+bnez 92
+dec
+bnez 86
+dec
+bnez 188
+dec
+bnez 80
+dec
+bnez 74
+b 188
+acc 1
+to-reg 4
+b 188
+acc 0
+to-reg 4
+b 188
+acc 3
+to-reg 4
+b 188
+from-reg 4
+dec
+bnez 104
+acc 1
+to-reg 4
+b 188
+acc 3
+to-reg 4
+b 188
+from-reg 4
+bnez 120
+acc 0
+to-reg 4
+b 188
+acc 3
+to-reg
+b 188
+acc 3
+to-reg 4
+b 188
+acc 0
+to-reg 4
+b 188
+acc 1
+to-reg 4
+b 188
+acc 2
+to-reg 4
+b 188
+from-reg 4
+bnez 160
+acc 0
+to-reg 4
+b 188
+acc 2
+to-reg 4
+b 188
+from-reg 4
+dec
+bnez 178
+acc 1
+to-reg 4
+b 188
+acc 2
+to-reg 4
+b 188
+acc 2
+to-reg 4
+from-reg 4
+bnez 206
+dec
+bnez 12
+dec
+bnez 12
+dec
+bnez 12
+b 12
+
+b 12
