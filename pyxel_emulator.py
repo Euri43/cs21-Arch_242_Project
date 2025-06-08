@@ -59,7 +59,6 @@ def main():
             power -= 1
         return ret
 
-
     # function for handling rotations
     def handle_rotations(current_line: str):
         nonlocal ACC, CF
@@ -94,6 +93,7 @@ def main():
             ACC = IOA
         else:
             print("no such from instruction")
+
     def handle_to(current_line: str):
         nonlocal ACC, IOA
         action = current_line.split("-")[1]
@@ -300,14 +300,28 @@ def main():
             TEMP = PC + 2
             PC = bin_to_dec(dec_to_bin(PC).zfill(16)[:4] + dec_to_bin(int(target)).zfill(12))
             continue
+
     PC += 2
 
 def update():
     if pyxel.btnp(pyxel.KEY_Q):
         pyxel.quit()
 
-    def draw():
-        pass
+def draw():
+    pyxel.cls(0)  # Clear screen with black
+    for row in range(DISPLAY_HEIGHT):
+        if MMIO_START + row >= MEMORY_SIZE:
+            break
+        row_data = memory[MMIO_START + row]  # Get 8-bit row
+        for col in range(8):  # Only 8 columns shown
+            if (row_data >> (7 - col)) & 1:
+                pyxel.rect(
+                    col * LED_PIXEL_SIZE,
+                    row * LED_PIXEL_SIZE,
+                    LED_PIXEL_SIZE,
+                    LED_PIXEL_SIZE,
+                    7  # White color
+                )
 
         
     pyxel.run(update, draw)
