@@ -184,87 +184,102 @@ def main():
             
         elif current_line == "inc":
             ACC = (ACC + 1) & 0xF
+
         elif current_line == "bcd":
-            ACC = ((ACC // 10) << 4) | (ACC % 10)
+            if ACC >= 0 or CF == 1:
+                ACC = (ACC + 6) & 0xF
+                CF = 1
+
         elif current_line == "shutdown":
             pyxel.quit()
+            
         elif current_line == "nop":
-            pass
+            continue
+        
         elif current_line == "dec":
             ACC = (ACC - 1) & 0xF
+            
         elif current_line.startswith("add "):
-            imm = int(current_line.split()[1])
+            imm = int(current_line.split(" ")[1]) % 16
             ACC = (ACC + imm) & 0xF
+            
         elif current_line.startswith("sub "):
-            imm = int(current_line.split()[1])
+            imm = int(current_line.split(" ")[1]) % 16
             ACC = (ACC - imm) & 0xF
+            
         elif current_line.startswith("and "):
-            imm = int(current_line.split()[1])
+            imm = int(current_line.split(" ")[1]) % 16
             ACC = ACC & imm
+            
         elif current_line.startswith("xor "):
-            imm = int(current_line.split()[1])
+            imm = int(current_line.split(" ")[1]) % 16
             ACC = ACC ^ imm
+            
         elif current_line.startswith("or "):
-            imm = int(current_line.split()[1])
+            imm = int(current_line.split(" ")[1]) % 16
             ACC = ACC | imm
+            
         elif current_line.startswith("r4 "):
-            imm = int(current_line.split()[1])
-            ACC = (ACC << imm) & 0xF
+            imm = int(current_line.split(" ")[1]) % 16
+            RF = imm & 0xF
+            
         elif current_line.startswith("rarb "):
-            imm = int(current_line.split()[1])
-            registers[RB] = ((registers[RB] >> imm) | (registers[RB] << (4 - imm))) & 0xF
+            imm = dec_to_bin(int(current_line.split(" ")[1]) % 16).zfill(8)
+            rb_val = imm[:4]
+            ra_val = imm[4:]
+            registers[RB] = bin_to_dec(rb_val)
+            registers[RA] = bin_to_dec(ra_val)
+            
         elif current_line.startswith("rcrd "):
-            imm = int(current_line.split()[1])
-            registers[RD] = ((registers[RD] >> imm) | (registers[RD] << (4 - imm))) & 0xF
+            imm = dec_to_bin(int(current_line.split(" ")[1]) % 16).zfill(8)
+            rd_val = imm[:4]
+            rc_val = imm[4:]
+            registers[RD] = bin_to_dec(rd_val)
+            registers[RC] = bin_to_dec(rc_val)
+            
         elif current_line.startswith("acc "):
-            ACC = int(current_line.split()[1]) & 0xF
+            ACC = int(current_line.split(" ")[1]) & 0xF
+            
         elif current_line.startswith("b-bit "):
-            _, k, imm = current_line.split()
+            _, k, imm = current_line.split(" ")
             if (ACC >> int(k)) & 1:
-                PC = int(imm)
-                continue
+                PC = int(bin_to_dec(dec_to_bin(PC)[:5] + dec_to_bin(int(imm)).zfill(11)))
+                
         elif current_line.startswith("bnz-a"):
-            target = int(current_line.split()[-1])
-            if ACC != 0:
-                PC = target
-                continue
+            target = int(current_line.split(" ")[1])
+            if registers[RA] != 0:
+                PC = bin_to_dec(dec_to_bin(PC)[:5] + dec_to_bin(int(target)))
+                
         elif current_line.startswith("bnz-b"):
-            target = int(current_line.split()[-1])
+            target = int(current_line.split(" ")[1])
             if registers[RB] != 0:
-                PC = target
-                continue
+                PC = bin_to_dec(dec_to_bin(PC)[:5] + dec_to_bin(int(target)))
+
         elif current_line.startswith("beqz"):
-            target = int(current_line.split()[-1])
+            target = int(current_line.split(" ")[-1])
             if ACC == 0:
                 PC = target
-                continue
         elif current_line.startswith("bnez"):
-            target = int(current_line.split()[-1])
+            target = int(current_line.split(" ")[-1])
             if ACC != 0:
                 PC = target
-                continue
         elif current_line.startswith("beqz-cf"):
-            target = int(current_line.split()[-1])
+            target = int(current_line.split(" ")[-1])
             if CF == 0:
                 PC = target
-                continue
         elif current_line.startswith("bnez-cf"):
-            target = int(current_line.split()[-1])
+            target = int(current_line.split(" ")[-1])
             if CF != 0:
                 PC = target
-                continue
         elif current_line.startswith("bnz-d"):
-            target = int(current_line.split()[-1])
+            target = int(current_line.split(" ")[-1])
             if registers[RD] != 0:
                 PC = target
-                continue
         elif current_line.startswith("b "):
-            PC = int(current_line.split()[1])
-            continue
+            PC = int(current_line.split(" ")[1])
         elif current_line.startswith("call "):
             TEMP = PC + 1
-            PC = int(current_line.split()[1])
-            continue
+            PC = int(current_line.split(" ")[1])
     PC += 1
 
 def update():
