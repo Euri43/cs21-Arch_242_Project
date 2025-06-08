@@ -21,7 +21,6 @@ def main():
     
     pyxel.init(DISPLAY_WIDTH * LED_PIXEL_SIZE, DISPLAY_HEIGHT * LED_PIXEL_SIZE)
     
-
     # used to map the register name to the array index
     RA = 0
     RB = 1
@@ -38,7 +37,6 @@ def main():
     registers = [0] * 5
     ACC: int = 0 # 4-bit accumulator
     CF: int = 0 # 1-bit carry flag
-
     IOA: int = 0 # 4-bit wide i/o
     TEMP: int = 0
     PC: int = 0 # for accessing instructions
@@ -81,6 +79,7 @@ def main():
         else:
             print("no such rotation instruction")
         ACC = bin_to_dec(bin_acc)
+        
     def handle_from(current_line: str):
         nonlocal ACC
         action = current_line.split("-")[1]
@@ -156,7 +155,6 @@ def main():
         elif current_line.startswith("dec*-reg"):
             reg = current_line.split(" ")[1]
             registers[reg_dict[reg.lower()]] = (registers[reg_dict[reg.lower()]] - 1) & 0xF
-
         elif current_line == "and-ba":
             mem_value = memory[bin_to_dec(dec_to_bin(registers[RB]).zfill(4) + dec_to_bin(registers[RA]).zfill(4))]
             ACC = mem_value & ACC
