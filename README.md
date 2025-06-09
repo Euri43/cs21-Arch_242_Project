@@ -15,7 +15,7 @@
 ---
 
 ## Project Structure
-**How to run Part A1 implementation:**
+- **How to run Part A1 implementation:**
 
 
-**How to run Part A2 implementation:**
+- **How to run Part A2 implementation:**
