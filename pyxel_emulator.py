@@ -144,6 +144,7 @@ def main():
         nonlocal PC, ACC, CF, RA, RB, RC, RD, RE, TEMP, f, IOA, registers, memory
         if memory[255] == 1:
             memory = [0] * 256
+            registers = [0] * 5
         # print("direction:", registers[RE])
         if PC >= (len(f)*2):
             pyxel.quit()

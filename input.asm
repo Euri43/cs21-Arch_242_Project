@@ -98,7 +98,7 @@ to-reg 4
 from-reg 4
 beqz 212
 dec
-beqz 18
+beqz 262
 dec
 beqz 18
 dec
@@ -106,37 +106,47 @@ beqz 18
 b 18
 from-mba
 to-reg 3
+acc 5
+to-reg 2
 from-reg 0
-beqz 252
+beqz 236
+from-reg 2
+beqz 256
+dec*-reg 2
 dec*-reg 0
 from-reg 0
-beqz 252
-dec*-reg 0
-from-reg 0
-beqz 252
-dec*-reg 0
-from-reg 0
-beqz 252
-dec*-reg 0
-from-reg 0
-beqz 252
-dec*-reg 0
-from-reg 3
-to-mba
-b 18
+bnez 224
+from-reg 2
+beqz 256
 from-reg 1
 add 4
 beqz 0
 acc 15
 to-reg 0
 dec*-reg 1
+dec*-reg 2
+b 224
 from-reg 3
 to-mba
 b 18
-
-sub 192
+from-mba
+to-reg 3
+acc 4
+to-reg 2
+inc*-reg 0
+from-reg 0
+beqz 294
+from-reg 2
+beqz 298
+from-reg 1
+inc
 beqz 0
-add 192
-sub 5
-
+dec*-reg 2
+inc*-reg 0
+from-reg 0
+bnez 276
+inc*-reg 1
+b 276
+from-reg 3
+to-mba
 b 18
