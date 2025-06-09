@@ -17,11 +17,6 @@
 ---
 
 ## Project Structure
-
-
----
-
-## Project Structure
 - `README.md`
 - `parta1` folder
   - `assembler.py`  # Arch-242 assembler
@@ -50,6 +45,7 @@ To generate a hexadecimal output instead:
 The output will be written to output.bin or output.hex respectively.
 
 ## How to Run Part A2 (Emulator)
+
 To run the Pyxel-based Arch-242 emulator:
 
 ```bash
