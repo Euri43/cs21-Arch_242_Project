@@ -3,8 +3,8 @@ import sys
 
 # Constants
 MEMORY_SIZE = 256
-DISPLAY_WIDTH = 10
-DISPLAY_HEIGHT = 20
+DISPLAY_WIDTH = 20
+DISPLAY_HEIGHT = 10
 MMIO_START = 192
 MMIO_END = 241
 LED_PIXEL_SIZE = 8  
@@ -111,10 +111,10 @@ def main():
     def draw():
         nonlocal RE, registers
         pyxel.cls(0)  # Clear screen with black
-        for col in range(DISPLAY_WIDTH * LED_PIXEL_SIZE):
+        for col in range(DISPLAY_HEIGHT * LED_PIXEL_SIZE):
             pyxel.rect(
+                (DISPLAY_HEIGHT * LED_PIXEL_SIZE) + 1,
                 col,
-                (DISPLAY_WIDTH * LED_PIXEL_SIZE) + 1,
                 1,
                 1,
                 7
@@ -127,8 +127,8 @@ def main():
             for bit in range(4):
                 if bin_col_data[bit] == "1":
                     pyxel.rect(
-                        (index // 5) * LED_PIXEL_SIZE,
                         (((index % 5)*5) + bit) * LED_PIXEL_SIZE,
+                        (index // 5) * LED_PIXEL_SIZE,
                         LED_PIXEL_SIZE,
                         LED_PIXEL_SIZE,
                         7
@@ -136,15 +136,16 @@ def main():
             index += 1
         
         pyxel.text(
-            5*LED_PIXEL_SIZE,
             15*LED_PIXEL_SIZE,
+            5*LED_PIXEL_SIZE,
             str(memory[0]),
             7
         )
         
     f = [line for line in open(f'./{cli_args[1]}').read().split("\n") if line.replace(' ', '') != '']
     def update():
-        nonlocal PC, ACC, CF, RA, RB, RC, RD, RE, TEMP, f, IOA
+        nonlocal PC, ACC, CF, RA, RB, RC, RD, RE, TEMP, f, IOA, registers
+        print("direction:", registers[RE])
         if PC >= (len(f)*2):
             pyxel.quit()
         if pyxel.btnp(pyxel.KEY_Q):
@@ -169,12 +170,6 @@ def main():
         # reading the input.asm file
         current_line = f[PC // 2]
         identifier = current_line.split("-")[0]
-
-        
-        
-        print(registers[4])
-
-        
         
         if identifier == "rot":
             handle_rotations(current_line)
@@ -325,12 +320,12 @@ def main():
                 PC = bin_to_dec(dec_to_bin(PC).zfill(16)[:5] + dec_to_bin(int(target)).zfill(11))
                 return
 
-        elif current_line.startswith("beqz "):
+        elif current_line.startswith("bnez "):
             target = int(current_line.split(" ")[1])
             if ACC != 0:
                 PC = bin_to_dec(dec_to_bin(PC).zfill(16)[:5] + dec_to_bin(int(target)).zfill(11))
                 return
-        elif current_line.startswith("bnez "):
+        elif current_line.startswith("beqz "):
             target = int(current_line.split(" ")[1])
             if ACC == 0:
                 PC = bin_to_dec(dec_to_bin(PC).zfill(16)[:5] + dec_to_bin(int(target)).zfill(11))
