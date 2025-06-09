@@ -15,7 +15,27 @@
 ---
 
 ## Project Structure
-- **How to run Part A1 implementation:**
+📁 parta1
+    └── assembler.py         # Arch-242 assembler
+📁 parta2
+    └── pyxel_emulator.py    # Pyxel-based Arch-242 emulator
+📁 parta3
+    └── input.asm            # Snake game in Arch-242 assembly
+📁 partb
+    └── Arch_242.circ       # Logisim circuit file
+    
+---
+
+## How to Run Part A1 Implementation
+
+From the root directory of the repository, run the assembler from `parta1` using:
+
+```bash
+python3 parta1/assembler.py parta3/input.asm bin
+
+# This compiles input.asm into a binary format (output.bin).
+
+To output in hexadecimal format instead, use:
 
 
 - **How to run Part A2 implementation:**
