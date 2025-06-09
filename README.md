@@ -16,7 +16,7 @@
 
 ---
 
-## Project Structure
+## Project Directory
 - `README.md`
 - `parta1` folder
   - `assembler.py`
