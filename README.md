@@ -17,7 +17,6 @@
 ---
 
 ## Project Directory
-- `README.md`
 - `parta1` folder
   - `assembler.py`
 - `parta2` folder
@@ -26,6 +25,7 @@
   - `input.asm`
 - `partb` folder
   - `Arch_242.circ`
+- `README.md`
 
 ---
 
