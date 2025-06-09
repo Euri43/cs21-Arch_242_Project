@@ -19,14 +19,14 @@
 ## Project Structure
 - `README.md`
 - `parta1` folder
-  - `assembler.py`  # Arch-242 assembler
+  - `assembler.py`
 - `parta2` folder
-  - `pyxel_emulator.py`  # Pyxel-based Arch-242 emulator
+  - `pyxel_emulator.py`
 - `parta3` folder
-  - `input.asm`  # Snake game written in Arch-242 assembly
+  - `input.asm`
 - `partb` folder
-  - `Arch_242.circ`  # Logisim circuit file
-    
+  - `Arch_242.circ`
+
 ---
 
 ## How to Run Part A1 (Assembler)
@@ -55,7 +55,6 @@ python3 parta2/pyxel_emulator.py parta3/input.asm
 ```
 
 This will open a Pyxel window simulating a 20×10 LED display.
-
 
 The emulator internally assembles the file before execution.
 
