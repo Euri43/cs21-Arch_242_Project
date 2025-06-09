@@ -9,9 +9,6 @@ MMIO_START = 192
 MMIO_END = 241
 LED_PIXEL_SIZE = 8  
 
-memory = [0] * 256
-prev_display_memory = [0] * (MMIO_END - MMIO_START + 1)
-display_needs_update = True
 
 def dec_to_bin(dec:int) -> str:
     bin_str = ""
@@ -32,6 +29,7 @@ def bin_to_dec(bin_str:str) -> int:
     return ret
 
 def main():
+    memory = [0] * 256
     cli_args = sys.argv
     if len(cli_args) < 2:
         print("Usage: python pyxel_emulator.py <assembly_file.asm>")
@@ -82,7 +80,7 @@ def main():
         ACC = bin_to_dec(bin_acc)
         
     def handle_from(current_line: str):
-        nonlocal ACC
+        nonlocal ACC, memory
         action = current_line.split("-")[1]
         if action == "mba":
             ACC = bin_to_dec(dec_to_bin(memory[bin_to_dec(dec_to_bin(registers[RB]).zfill(4) + dec_to_bin(registers[RA]).zfill(4))]).zfill(4)[-4:])
@@ -97,7 +95,7 @@ def main():
             print("no such from instruction")
 
     def handle_to(current_line: str):
-        nonlocal ACC, IOA
+        nonlocal ACC, IOA, memory
         action = current_line.split("-")[1]
         if action == "mba":
             memory[bin_to_dec(dec_to_bin(registers[RB]).zfill(4) + dec_to_bin(registers[RA]).zfill(4))] = ACC
@@ -109,7 +107,7 @@ def main():
         else:
             print("no such to instruction")
     def draw():
-        nonlocal RE, registers
+        nonlocal RE, registers, memory
         pyxel.cls(0)  # Clear screen with black
         for col in range(DISPLAY_HEIGHT * LED_PIXEL_SIZE):
             pyxel.rect(
@@ -141,11 +139,12 @@ def main():
             str(memory[0]),
             7
         )
-        
     f = [line for line in open(f'./{cli_args[1]}').read().split("\n") if line.replace(' ', '') != '']
     def update():
-        nonlocal PC, ACC, CF, RA, RB, RC, RD, RE, TEMP, f, IOA, registers
-        print("direction:", registers[RE])
+        nonlocal PC, ACC, CF, RA, RB, RC, RD, RE, TEMP, f, IOA, registers, memory
+        if memory[255] == 1:
+            memory = [0] * 256
+        # print("direction:", registers[RE])
         if PC >= (len(f)*2):
             pyxel.quit()
         if pyxel.btnp(pyxel.KEY_Q):
@@ -208,8 +207,8 @@ def main():
             addr = bin_to_dec(dec_to_bin(registers[RD]).zfill(4) + dec_to_bin(registers[RC]).zfill(4))
             memory[addr] = (memory[addr] - 1) & 0xF
         elif current_line.startswith("inc*-reg"):
-            reg = current_line.split(" ")[1]
-            registers[int(reg)] = (registers[int(reg)] + 1) & 0xF
+            reg = int(current_line.split(" ")[1])
+            registers[reg] = (registers[reg] + 1) & 0xF
         elif current_line.startswith("dec*-reg"):
             reg = current_line.split(" ")[1]
             registers[int(reg)] = (registers[int(reg)] - 1) & 0xF
