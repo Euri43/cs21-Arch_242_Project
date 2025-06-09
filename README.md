@@ -39,7 +39,6 @@ python3 parta1/assembler.py parta3/input.asm bin
 
 This assembles input.asm and outputs a binary file.
 
-
 To generate a hexadecimal output instead:
 ```bash
 python3 parta1/assembler.py parta3/input.asm hex
@@ -47,6 +46,7 @@ python3 parta1/assembler.py parta3/input.asm hex
 
 The output will be written to output.bin or output.hex respectively.
 
+---
 
 ## How to Run Part A2 (Emulator)
 
