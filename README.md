@@ -27,16 +27,31 @@
     
 ---
 
-## How to Run Part A1 Implementation
+## How to Run Part A1 (Assembler)
 
-From the root directory of the repository, run the assembler from `parta1` using:
+To run the Arch-242 assembler:
+
+```bash 
+python3 parta1/assembler.py parta3/input.asm bin
+```
+
+This assembles input.asm and outputs a binary file.
+
+To generate a hexadecimal output instead:
+```python3 parta1/assembler.py parta3/input.asm hex```
+
+The output will be written to output.bin or output.hex respectively.
+
+## How to Run Part A2 (Emulator)
+To run the Pyxel-based Arch-242 emulator:
 
 ```bash
-python3 parta1/assembler.py parta3/input.asm bin
+python3 parta2/pyxel_emulator.py parta3/input.asm
+```
 
-# This compiles input.asm into a binary format (output.bin).
-
-To output in hexadecimal format instead, use:
+This will open a Pyxel window simulating a 20×10 LED display.
 
 
-- **How to run Part A2 implementation:**
+The emulator internally assembles the file before execution.
+
+Keyboard inputs are used to interact with the Snake game.
