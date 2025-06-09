@@ -15,18 +15,15 @@
 ---
 
 ## Project Structure
-📁 parta1
-    └── assembler.py         # Arch-242 assembler
-  
-📁 parta2
-    └── pyxel_emulator.py    # Pyxel-based Arch-242 emulator
-    
-📁 parta3
-    └── input.asm            # Snake game in Arch-242 assembly
-
-📁 partb
-    └── Arch_242.circ       # Logisim circuit file
-    
+- `README.md`
+- `parta1` folder
+  - `assembler.py`  # Arch-242 assembler
+- `parta2` folder
+  - `pyxel_emulator.py`  # Pyxel-based Arch-242 emulator
+- `parta3` folder
+  - `input.asm`  # Snake game written in Arch-242 assembly
+- `partb` folder
+  - `Arch_242.circ`  # Logisim circuit file
     
 ---
 
