@@ -56,6 +56,4 @@ To run the Pyxel-based Arch-242 emulator:
 python3 parta2/pyxel_emulator.py parta3/input.asm
 ```
 
-This will open a Pyxel window simulating a 20×10 LED display.
-
-The emulator internally assembles the file before execution.
+This will open a Pyxel window simulating a 20×10 LED display. The emulator internally assembles the file before the execution.
