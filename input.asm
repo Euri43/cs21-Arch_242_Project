@@ -1,39 +1,54 @@
+rarb 191
+inc*-reg 0
+from-reg 0
+bnez 10
+inc*-reg 1
+acc 0
+to-mba
+from-reg 1
+inc
+beqz 22
+b 0
+from-reg 0
+dec
+beqz 30
+b 0
 rarb 212
 acc 8
 to-mba
-acc 1
+acc 3
 to-reg 4
 acc 0
 from-ioa
-bnez 188
+beqz 188
 dec
-bnez 132
+beqz 132
 dec
-bnez 138
+beqz 138
 dec
-bnez 188
+beqz 188
 dec
-bnez 144
+beqz 144
 dec
-bnez 150
+beqz 150
 dec
-bnez 166
+beqz 166
 dec
-bnez 184
+beqz 184
 dec
-bnez 126
+beqz 126
 dec
-bnez 110
+beqz 110
 dec
-bnez 92
+beqz 92
 dec
-bnez 86
+beqz 86
 dec
-bnez 188
+beqz 188
 dec
-bnez 80
+beqz 80
 dec
-bnez 74
+beqz 74
 b 188
 acc 1
 to-reg 4
@@ -46,7 +61,7 @@ to-reg 4
 b 188
 from-reg 4
 dec
-bnez 104
+beqz 104
 acc 1
 to-reg 4
 b 188
@@ -54,7 +69,7 @@ acc 3
 to-reg 4
 b 188
 from-reg 4
-bnez 120
+beqz 120
 acc 0
 to-reg 4
 b 188
@@ -74,7 +89,7 @@ acc 2
 to-reg 4
 b 188
 from-reg 4
-bnez 160
+beqz 160
 acc 0
 to-reg 4
 b 188
@@ -83,7 +98,7 @@ to-reg 4
 b 188
 from-reg 4
 dec
-bnez 178
+beqz 178
 acc 1
 to-reg 4
 b 188
@@ -93,13 +108,46 @@ b 188
 acc 2
 to-reg 4
 from-reg 4
-bnez 206
+beqz 206
 dec
-bnez 12
+beqz 12
 dec
-bnez 12
+beqz 12
 dec
-bnez 12
+beqz 12
 b 12
+from-mba
+to-reg 3
+from-reg 0
+beqz 246
+dec*-reg 0
+from-reg 0
+beqz 246
+dec*-reg 0
+from-reg 0
+beqz 246
+dec*-reg 0
+from-reg 0
+beqz 246
+dec*-reg 0
+from-reg 0
+beqz 246
+dec*-reg 0
+from-reg 3
+to-mba
+b 12
+from-reg 1
+beqz 0
+acc 15
+to-reg 0
+dec*-reg 1
+from-reg 3
+to-mba
+b 12
+
+sub 192
+beqz 0
+add 192
+sub 5
 
 b 12
