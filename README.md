@@ -1,4 +1,4 @@
-##Group Members and Contributions
+## Group Members and Contributions
 
 - **BARBON, Alfonzo Euri P.**
   - Contributions: Part A1, Part A2
@@ -15,3 +15,6 @@
 ---
 
 ## Project Structure
+**How to run Part A1 implementation:**
+
+**How to run Part A2 implementation:**
