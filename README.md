@@ -1,16 +1,23 @@
+# Arch-242 Project
+
 ## Group Members and Contributions
 
-- **BARBON, Alfonzo Euri P.**
+- **BARBON, Alfonzo Euri P.**  
   - Part A1, Part A2
 
-- **BUIZON, Jeremiah Ryan P.**
+- **BUIZON, Jeremiah Ryan P.**  
   - Part A1, Part A2, Part A3
 
-- **MAYUYU, Jon Gabrel C.**
+- **MAYUYU, Jon Gabrel C.**  
   - Part B (pc_logic, instmem, main_decoder, temp_register, shutdown)
 
-- **PADILLA, Anika Mae E.**
+- **PADILLA, Anika Mae E.**  
   - Part B (ALUs, regfile, datamem)
+
+---
+
+## Project Structure
+
 
 ---
 
